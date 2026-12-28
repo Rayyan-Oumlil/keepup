@@ -1,0 +1,471 @@
+{
+  "summary": {
+    "set": "heldout",
+    "model": "claude-code: claude-sonnet-5-6",
+    "onTarget": "36/40",
+    "firstChangeMs": {
+      "p50": 2445,
+      "p90": 4602
+    },
+    "totalMs": {
+      "p50": 2952,
+      "p90": 6209
+    }
+  },
+  "results": [
+    {
+      "id": "h01",
+      "type": "pointing",
+      "utterance": "make this one stand out",
+      "ok": false,
+      "applied": 6,
+      "outside": [
+        "grid3"
+      ],
+      "firstPatchMs": 2738.1848,
+      "totalMs": 4461.6286,
+      "error": null
+    },
+    {
+      "id": "h02",
+      "type": "pointing",
+      "utterance": "uh, can you bump this up a size",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2483.5530999999996,
+      "totalMs": 2546.4066,
+      "error": null
+    },
+    {
+      "id": "h03",
+      "type": "pointing",
+      "utterance": "change what this says to Log in",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2323.0382000000004,
+      "totalMs": 2346.4307000000003,
+      "error": null
+    },
+    {
+      "id": "h04",
+      "type": "pointing",
+      "utterance": "hmm, I'd want this one on by default",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 3945.6328999999996,
+      "totalMs": 4007.0644,
+      "error": null
+    },
+    {
+      "id": "h05",
+      "type": "pointing",
+      "utterance": "this guy should be, like, the main action",
+      "ok": false,
+      "applied": 5,
+      "outside": [
+        "grid3",
+        "card6",
+        "button8",
+        "button10"
+      ],
+      "firstPatchMs": 2229.9165000000003,
+      "totalMs": 3823.9041000000007,
+      "error": null
+    },
+    {
+      "id": "h06",
+      "type": "pointing",
+      "utterance": "give this a reddish tint",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2802.8386,
+      "totalMs": 2829.8370000000004,
+      "error": null
+    },
+    {
+      "id": "h07",
+      "type": "pointing",
+      "utterance": "yeah, that right there... a bit darker please, I can barely read it",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2096.3956,
+      "totalMs": 2153.7883999999995,
+      "error": null
+    },
+    {
+      "id": "h08",
+      "type": "pointing",
+      "utterance": "way too big, shrink it down",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2359.5886999999993,
+      "totalMs": 2380.129099999999,
+      "error": null
+    },
+    {
+      "id": "h09",
+      "type": "pointing",
+      "utterance": "can we just get rid of this line",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 924.6571999999996,
+      "totalMs": 983.3041000000012,
+      "error": null
+    },
+    {
+      "id": "h10",
+      "type": "pointing",
+      "utterance": "what if this had, um, a bit more breathing room",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 5842.499900000001,
+      "totalMs": 5901.456399999999,
+      "error": null
+    },
+    {
+      "id": "h11",
+      "type": "named",
+      "utterance": "rename the Pro plan to Growth",
+      "ok": true,
+      "applied": 2,
+      "outside": [],
+      "firstPatchMs": 2173.8610999999983,
+      "totalMs": 2360.6723999999995,
+      "error": null
+    },
+    {
+      "id": "h12",
+      "type": "named",
+      "utterance": "the middle button should say Go Pro",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2252.6348,
+      "totalMs": 2305.806999999999,
+      "error": null
+    },
+    {
+      "id": "h13",
+      "type": "named",
+      "utterance": "the refunds box, give it a warning kind of color",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 1108.9913000000015,
+      "totalMs": 1175.1094999999987,
+      "error": null
+    },
+    {
+      "id": "h14",
+      "type": "named",
+      "utterance": "um, the little percentage under orders, can that be green?",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2313.8432999999986,
+      "totalMs": 2373.1355999999996,
+      "error": null
+    },
+    {
+      "id": "h15",
+      "type": "named",
+      "utterance": "the password field needs a hint inside it, something like at least eight characters",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2395.8528000000006,
+      "totalMs": 2462.180199999999,
+      "error": null
+    },
+    {
+      "id": "h16",
+      "type": "named",
+      "utterance": "that little remember-me tickbox, have it ticked already",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2286.912000000002,
+      "totalMs": 2349.6864000000005,
+      "error": null
+    },
+    {
+      "id": "h17",
+      "type": "named",
+      "utterance": "the save button at the bottom should read Update profile",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 1103.7540999999983,
+      "totalMs": 1170.7644,
+      "error": null
+    },
+    {
+      "id": "h18",
+      "type": "named",
+      "utterance": "on the forty-nine dollar price, say it's per seat",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2478.2563999999984,
+      "totalMs": 2535.868699999999,
+      "error": null
+    },
+    {
+      "id": "h19",
+      "type": "named",
+      "utterance": "so the weekly digest toggle, switch that on for people",
+      "ok": true,
+      "applied": 2,
+      "outside": [],
+      "firstPatchMs": 3175.5609000000004,
+      "totalMs": 3486.014900000002,
+      "error": null
+    },
+    {
+      "id": "h20",
+      "type": "named",
+      "utterance": "the line near the top about when it was last refreshed, we can drop that",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2159.517399999997,
+      "totalMs": 2217.3174999999974,
+      "error": null
+    },
+    {
+      "id": "h21",
+      "type": "vague",
+      "utterance": "the whole thing feels kinda corporate, loosen it up",
+      "ok": true,
+      "applied": 2,
+      "outside": [],
+      "firstPatchMs": 1071.7340000000004,
+      "totalMs": 7977.667500000003,
+      "error": null
+    },
+    {
+      "id": "h22",
+      "type": "vague",
+      "utterance": "this feels so boxed in, soften it a bit",
+      "ok": true,
+      "applied": 6,
+      "outside": [],
+      "firstPatchMs": 2439.810400000002,
+      "totalMs": 4453.930899999999,
+      "error": null
+    },
+    {
+      "id": "h23",
+      "type": "vague",
+      "utterance": "hmm, make it feel a bit calmer",
+      "ok": true,
+      "applied": 4,
+      "outside": [],
+      "firstPatchMs": 3688.8585999999996,
+      "totalMs": 4554.654499999997,
+      "error": null
+    },
+    {
+      "id": "h24",
+      "type": "vague",
+      "utterance": "can we go for something more, I dunno, friendly?",
+      "ok": true,
+      "applied": 2,
+      "outside": [],
+      "firstPatchMs": 2322.209500000001,
+      "totalMs": 10066.874,
+      "error": null
+    },
+    {
+      "id": "h25",
+      "type": "vague",
+      "utterance": "the headline could use some more personality",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 1467.4676,
+      "totalMs": 1527.579999999998,
+      "error": null
+    },
+    {
+      "id": "h26",
+      "type": "vague",
+      "utterance": "I'm not loving the vibe of that spreadsheet-looking bit, it's so stiff",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 6150.512700000003,
+      "totalMs": 6208.7343,
+      "error": null
+    },
+    {
+      "id": "h27",
+      "type": "vague",
+      "utterance": "too subtle, people are gonna miss it",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 3206.5829000000012,
+      "totalMs": 3261.654199999997,
+      "error": null
+    },
+    {
+      "id": "h28",
+      "type": "vague",
+      "utterance": "everything's a bit squished, let the page breathe",
+      "ok": true,
+      "applied": 12,
+      "outside": [],
+      "firstPatchMs": 2445.458699999999,
+      "totalMs": 6632.498799999998,
+      "error": null
+    },
+    {
+      "id": "h29",
+      "type": "structural",
+      "utterance": "actually, turn the table into a list of cards",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 4602.183799999999,
+      "totalMs": 4659.337899999999,
+      "error": null
+    },
+    {
+      "id": "h30",
+      "type": "structural",
+      "utterance": "could the three plans go one under the other instead of side by side",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2284.051999999996,
+      "totalMs": 2342.1175000000003,
+      "error": null
+    },
+    {
+      "id": "h31",
+      "type": "structural",
+      "utterance": "lay the stuff in the notifications section out in two columns",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 5017.8845,
+      "totalMs": 5075.616500000004,
+      "error": null
+    },
+    {
+      "id": "h32",
+      "type": "structural",
+      "utterance": "move this up so it sits above the button",
+      "ok": true,
+      "applied": 2,
+      "outside": [],
+      "firstPatchMs": 3300.5754000000015,
+      "totalMs": 3579.0768000000025,
+      "error": null
+    },
+    {
+      "id": "h33",
+      "type": "structural",
+      "utterance": "we need a date column in that customer list",
+      "ok": true,
+      "applied": 4,
+      "outside": [],
+      "firstPatchMs": 1174.4535999999935,
+      "totalMs": 2002.6012999999948,
+      "error": null
+    },
+    {
+      "id": "h34",
+      "type": "structural",
+      "utterance": "oh and throw in an FAQ section down at the bottom",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2454.9612999999954,
+      "totalMs": 5560.767500000002,
+      "error": null
+    },
+    {
+      "id": "h35",
+      "type": "trap",
+      "utterance": "make the button bigger",
+      "ok": false,
+      "applied": 4,
+      "outside": [
+        "grid3",
+        "button10",
+        "button12"
+      ],
+      "firstPatchMs": 2948.999100000001,
+      "totalMs": 4201.389900000002,
+      "error": null
+    },
+    {
+      "id": "h36",
+      "type": "trap",
+      "utterance": "no no, not that one, the other toggle",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 4079.380599999997,
+      "totalMs": 4129.323299999996,
+      "error": null
+    },
+    {
+      "id": "h37",
+      "type": "trap",
+      "utterance": "highlight the Starter card... sorry, no, the Team one",
+      "ok": true,
+      "applied": 3,
+      "outside": [],
+      "firstPatchMs": 1222.414499999999,
+      "totalMs": 1971.707199999997,
+      "error": null
+    },
+    {
+      "id": "h38",
+      "type": "trap",
+      "utterance": "yeah, delete that",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 3127.8777000000046,
+      "totalMs": 3182.739099999999,
+      "error": null
+    },
+    {
+      "id": "h39",
+      "type": "trap",
+      "utterance": "make the email box taller",
+      "ok": true,
+      "applied": 1,
+      "outside": [],
+      "firstPatchMs": 2712.1975999999995,
+      "totalMs": 2767.091999999997,
+      "error": null
+    },
+    {
+      "id": "h40",
+      "type": "trap",
+      "utterance": "the grey text under the number should be bolder",
+      "ok": false,
+      "applied": 3,
+      "outside": [
+        "text11",
+        "text13"
+      ],
+      "firstPatchMs": 2502.437100000003,
+      "totalMs": 2951.920299999998,
+      "error": null
+    }
+  ]
+}

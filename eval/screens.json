@@ -1,0 +1,471 @@
+{
+  "pricing": {
+    "root": "stack0",
+    "elements": {
+      "stack0": {
+        "type": "Stack",
+        "props": {
+          "direction": "vertical",
+          "gap": "lg",
+          "align": "stretch"
+        },
+        "children": [
+          "heading1",
+          "text2",
+          "grid3"
+        ]
+      },
+      "heading1": {
+        "type": "Heading",
+        "props": {
+          "text": "Simple pricing",
+          "level": "h1"
+        },
+        "children": []
+      },
+      "text2": {
+        "type": "Text",
+        "props": {
+          "text": "Start free. Upgrade when your team does.",
+          "variant": "muted"
+        },
+        "children": []
+      },
+      "grid3": {
+        "type": "Grid",
+        "props": {
+          "columns": 3,
+          "gap": "md"
+        },
+        "children": [
+          "card4",
+          "card5",
+          "card6"
+        ]
+      },
+      "card4": {
+        "type": "Card",
+        "props": {
+          "title": "Starter",
+          "description": "For side projects"
+        },
+        "children": [
+          "heading7",
+          "button8"
+        ]
+      },
+      "card5": {
+        "type": "Card",
+        "props": {
+          "title": "Pro",
+          "description": "For people shipping weekly",
+          "tone": "accent"
+        },
+        "children": [
+          "heading9",
+          "button10"
+        ]
+      },
+      "card6": {
+        "type": "Card",
+        "props": {
+          "title": "Team",
+          "description": "For small teams"
+        },
+        "children": [
+          "heading11",
+          "button12"
+        ]
+      },
+      "heading7": {
+        "type": "Heading",
+        "props": {
+          "text": "$0",
+          "level": "h2"
+        },
+        "children": []
+      },
+      "button8": {
+        "type": "Button",
+        "props": {
+          "label": "Choose Starter",
+          "variant": "secondary"
+        },
+        "children": []
+      },
+      "heading9": {
+        "type": "Heading",
+        "props": {
+          "text": "$19 / month",
+          "level": "h2"
+        },
+        "children": []
+      },
+      "button10": {
+        "type": "Button",
+        "props": {
+          "label": "Choose Pro",
+          "variant": "primary"
+        },
+        "children": []
+      },
+      "heading11": {
+        "type": "Heading",
+        "props": {
+          "text": "$49 / month",
+          "level": "h2"
+        },
+        "children": []
+      },
+      "button12": {
+        "type": "Button",
+        "props": {
+          "label": "Choose Team",
+          "variant": "secondary"
+        },
+        "children": []
+      }
+    }
+  },
+  "dashboard": {
+    "root": "stack0",
+    "elements": {
+      "stack0": {
+        "type": "Stack",
+        "props": {
+          "direction": "vertical",
+          "gap": "lg",
+          "align": "stretch"
+        },
+        "children": [
+          "heading1",
+          "text2",
+          "grid3",
+          "table4"
+        ]
+      },
+      "heading1": {
+        "type": "Heading",
+        "props": {
+          "text": "Sales this month",
+          "level": "h1"
+        },
+        "children": []
+      },
+      "text2": {
+        "type": "Text",
+        "props": {
+          "text": "Updated a few minutes ago.",
+          "variant": "muted"
+        },
+        "children": []
+      },
+      "grid3": {
+        "type": "Grid",
+        "props": {
+          "columns": 3,
+          "gap": "md"
+        },
+        "children": [
+          "card5",
+          "card6",
+          "card7"
+        ]
+      },
+      "table4": {
+        "type": "Table",
+        "props": {
+          "columns": [
+            "Customer",
+            "Plan",
+            "Amount"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "Pro",
+              "$19"
+            ],
+            [
+              "Grace",
+              "Team",
+              "$49"
+            ],
+            [
+              "Alan",
+              "Pro",
+              "$19"
+            ]
+          ]
+        },
+        "children": []
+      },
+      "card5": {
+        "type": "Card",
+        "props": {
+          "title": "Revenue"
+        },
+        "children": [
+          "heading8",
+          "text9"
+        ]
+      },
+      "card6": {
+        "type": "Card",
+        "props": {
+          "title": "Orders"
+        },
+        "children": [
+          "heading10",
+          "text11"
+        ]
+      },
+      "card7": {
+        "type": "Card",
+        "props": {
+          "title": "Refunds"
+        },
+        "children": [
+          "heading12",
+          "text13"
+        ]
+      },
+      "heading8": {
+        "type": "Heading",
+        "props": {
+          "text": "$48,210",
+          "level": "h2"
+        },
+        "children": []
+      },
+      "text9": {
+        "type": "Text",
+        "props": {
+          "text": "Up 12% on last month",
+          "variant": "muted"
+        },
+        "children": []
+      },
+      "heading10": {
+        "type": "Heading",
+        "props": {
+          "text": "1,093",
+          "level": "h2"
+        },
+        "children": []
+      },
+      "text11": {
+        "type": "Text",
+        "props": {
+          "text": "Up 4%",
+          "variant": "muted"
+        },
+        "children": []
+      },
+      "heading12": {
+        "type": "Heading",
+        "props": {
+          "text": "17",
+          "level": "h2"
+        },
+        "children": []
+      },
+      "text13": {
+        "type": "Text",
+        "props": {
+          "text": "Down 8%",
+          "variant": "muted"
+        },
+        "children": []
+      }
+    }
+  },
+  "login": {
+    "root": "stack0",
+    "elements": {
+      "stack0": {
+        "type": "Stack",
+        "props": {
+          "direction": "vertical",
+          "gap": "lg",
+          "align": "stretch"
+        },
+        "children": [
+          "heading1",
+          "text2",
+          "card3"
+        ]
+      },
+      "heading1": {
+        "type": "Heading",
+        "props": {
+          "text": "Welcome back",
+          "level": "h1"
+        },
+        "children": []
+      },
+      "text2": {
+        "type": "Text",
+        "props": {
+          "text": "Sign in to continue.",
+          "variant": "muted"
+        },
+        "children": []
+      },
+      "card3": {
+        "type": "Card",
+        "props": {
+          "maxWidth": "md"
+        },
+        "children": [
+          "input4",
+          "input5",
+          "checkbox6",
+          "button7",
+          "link8"
+        ]
+      },
+      "input4": {
+        "type": "Input",
+        "props": {
+          "label": "Email",
+          "name": "email",
+          "type": "email",
+          "placeholder": "you@example.com"
+        },
+        "children": []
+      },
+      "input5": {
+        "type": "Input",
+        "props": {
+          "label": "Password",
+          "name": "password",
+          "type": "password"
+        },
+        "children": []
+      },
+      "checkbox6": {
+        "type": "Checkbox",
+        "props": {
+          "label": "Keep me signed in",
+          "name": "remember"
+        },
+        "children": []
+      },
+      "button7": {
+        "type": "Button",
+        "props": {
+          "label": "Sign in",
+          "variant": "primary"
+        },
+        "children": []
+      },
+      "link8": {
+        "type": "Link",
+        "props": {
+          "label": "Forgot your password?",
+          "href": "#reset"
+        },
+        "children": []
+      }
+    }
+  },
+  "settings": {
+    "root": "stack0",
+    "elements": {
+      "stack0": {
+        "type": "Stack",
+        "props": {
+          "direction": "vertical",
+          "gap": "lg",
+          "align": "stretch"
+        },
+        "children": [
+          "heading1",
+          "text2",
+          "card3",
+          "card4"
+        ]
+      },
+      "heading1": {
+        "type": "Heading",
+        "props": {
+          "text": "Settings",
+          "level": "h1"
+        },
+        "children": []
+      },
+      "text2": {
+        "type": "Text",
+        "props": {
+          "text": "Manage how your account behaves.",
+          "variant": "muted"
+        },
+        "children": []
+      },
+      "card3": {
+        "type": "Card",
+        "props": {
+          "title": "Profile"
+        },
+        "children": [
+          "avatar5",
+          "input6"
+        ]
+      },
+      "card4": {
+        "type": "Card",
+        "props": {
+          "title": "Notifications"
+        },
+        "children": [
+          "switch7",
+          "switch8",
+          "button9"
+        ]
+      },
+      "avatar5": {
+        "type": "Avatar",
+        "props": {
+          "name": "Sam Rivera",
+          "size": "lg"
+        },
+        "children": []
+      },
+      "input6": {
+        "type": "Input",
+        "props": {
+          "label": "Display name",
+          "name": "display",
+          "placeholder": "Sam Rivera"
+        },
+        "children": []
+      },
+      "switch7": {
+        "type": "Switch",
+        "props": {
+          "label": "Email me about replies",
+          "name": "replies",
+          "checked": true
+        },
+        "children": []
+      },
+      "switch8": {
+        "type": "Switch",
+        "props": {
+          "label": "Weekly summary",
+          "name": "weekly"
+        },
+        "children": []
+      },
+      "button9": {
+        "type": "Button",
+        "props": {
+          "label": "Save changes",
+          "variant": "primary"
+        },
+        "children": []
+      }
+    }
+  }
+}
