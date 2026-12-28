@@ -1,0 +1,53 @@
+{
+  "name": "keepup",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3210",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3210",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "eval": "tsx eval/run.ts",
+    "bench": "tsx scripts/bench.ts",
+    "verify:export": "tsx scripts/verify-export.ts",
+    "mcp": "tsx scripts/mcp.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.145",
+    "@ai-sdk/openai-compatible": "^3.0.112",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@fontsource-variable/fraunces": "^6.0.1",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@tailwindcss/browser": "^4.3.5",
+    "ai": "^7.1.21",
+    "axe-core": "^4.14.1",
+    "fflate": "^0.8.4",
+    "htmlparser2": "^12.0.0",
+    "lucide": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
