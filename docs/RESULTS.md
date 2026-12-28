@@ -7,7 +7,7 @@ Measured 2026-12-27 on Windows 11, Node 22, installed Chrome.
 | Check | Result |
 |---|---|
 | Unit and integration tests | 245 passing |
-| Coverage, `src/lib` | statements 94%, branches 87%, functions 96%, lines 97% |
+| Coverage, `src/lib` | statements 94%, branches 88%, functions 96%, lines 97% |
 | Browser tests against the production build | 49 passing |
 | Exported projects (4 demo screens) | install, typecheck and build |
 

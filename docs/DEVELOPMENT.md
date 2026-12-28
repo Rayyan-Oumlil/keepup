@@ -12,9 +12,10 @@
 | `npm run eval` | Does each change land on what was meant? Uses the saved model |
 | `npm run bench` | Speed of the saved model |
 | `npm run verify:export -- <empty-dir>` | Exported projects really install and build |
+| `npm run screenshots`, `npm run demo:video` | The pictures and the video in the README |
 | `npm run mcp` | The MCP server on stdio |
 
-`eval` and `bench` call a real model, so they use your plan or cost money.
+`eval`, `bench`, `screenshots` and `demo:video` call a real model, so they use your plan or cost money.
 
 ## Tests
 
@@ -52,13 +53,16 @@ The Settings screen is the normal way. These variables are optional; copy `.env.
 
 Everything you make is in `data/`: one JSON file per project, with its history, and `settings.json`. It is ignored by git. To back up, copy the folder.
 
-## Screenshots
+## Screenshots and demo video
 
-Start the app on an empty data folder, then:
+Both drive a running app, so start it on an empty data folder first:
 
 ```
-npx tsx scripts/screenshots.ts http://127.0.0.1:3210 docs/screenshots
+npm run screenshots -- http://127.0.0.1:3210 docs/screenshots
+npm run demo:video -- http://127.0.0.1:3210 docs/demo
 ```
+
+`demo:video` also needs ffmpeg, on PATH or named in `FFMPEG`. It writes the MP4 and the GIF the README shows.
 
 ## Troubleshooting
 

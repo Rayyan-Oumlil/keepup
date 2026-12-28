@@ -2,7 +2,9 @@
 
 **Describe a screen by typing or talking, watch it draw, click what you want changed, take the React code.** It runs on your computer.
 
-![A dashboard drawn from one sentence](docs/screenshots/02-studio.png)
+![One sentence becomes a page, then single parts are changed, restyled and read as code](docs/demo/keepup-demo.gif)
+
+Recorded with a Claude plan through Claude Code; waiting for the model is played four times faster. [The same as a video](docs/demo/keepup-demo.mp4).
 
 ## What it does
 
@@ -13,9 +15,11 @@
 - **Gives you real code.** React components with Tailwind classes, a runnable Vite project, or a folder inside your own app.
 - **Is readable by your coding agent** through a read-only MCP server.
 
-| Home | Pin several parts | The code |
-|---|---|---|
-| ![Home page](docs/screenshots/01-home.png) | ![Two numbered parts](docs/screenshots/03-pins.png) | ![React code of the screen](docs/screenshots/04-code.png) |
+| Home | The studio |
+|---|---|
+| ![Home page](docs/screenshots/01-home.png) | ![A dashboard drawn from one sentence](docs/screenshots/02-studio.png) |
+| **Pin several parts** | **The code** |
+| ![Two numbered parts](docs/screenshots/03-pins.png) | ![React code of the screen](docs/screenshots/04-code.png) |
 
 ## Requirements
 
