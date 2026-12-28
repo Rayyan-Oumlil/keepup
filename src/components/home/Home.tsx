@@ -69,7 +69,7 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
             {fine} <button type="button" className="link" onClick={() => setImporting(true)}>Start from your own HTML</button>
           </p>
         </section>
-        <Recent onOpen={onOpen} onError={onError} />
+        {!isPublicSite() && <Recent onOpen={onOpen} onError={onError} />}
         <Demo />
         <Gallery onPick={onCreate} />
         <HowItWorks />
@@ -82,7 +82,7 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
       </main>
       <footer className="home-foot">
         <Logo />
-        <span>{isPublicSite() ? "Screens are saved in this browser." : "Screens are saved on this computer."}</span>
+        <span>{isPublicSite() ? "Say it. Watch it build." : "Screens are saved on this computer."}</span>
       </footer>
       {importing && <ImportDialog base={EMPTY_SPEC} onClose={() => setImporting(false)} onImport={(spec) => (setImporting(false), onImport(spec))} />}
     </div>
