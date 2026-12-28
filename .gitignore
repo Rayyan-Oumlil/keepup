@@ -11,3 +11,5 @@ next-env.d.ts
 # Local projects and settings, including the API key.
 data/
 .e2e-data/
+
+.vercel
