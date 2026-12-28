@@ -6,6 +6,7 @@ import type { PublicSettings } from "@/lib/server/settings";
 import type { ReferenceImage } from "@/lib/session/request";
 import { EMPTY_SPEC, type Spec } from "@/lib/spec/types";
 import { ImportDialog } from "../ImportDialog";
+import type { Account } from "../account/useAccount";
 import { modelLabel } from "../modelLabel";
 import { Logo } from "../ui/icons";
 import { Demo } from "./Demo";
@@ -29,13 +30,17 @@ type Props = {
   onOpen: (id: string) => void;
   onOpenSettings: () => void;
   onError: (message: string) => void;
+  account: Account | null;
+  onSignIn: () => void;
+  onSignOut: () => void;
 };
 
-export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSettings, onError }: Props) {
+export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSettings, onError, account, onSignIn, onSignOut }: Props) {
   const [importing, setImporting] = useState(false);
   const surprise = () => onCreate(SURPRISES[Math.floor(Math.random() * SURPRISES.length)]);
   const local = settings ? (RUNS_ON[settings.provider] ?? "Runs on this computer with your own API key.") : "Choose a model to start.";
-  const fine = isPublicSite() ? "No account needed." : local;
+  const hosted = account ? `Signed in as ${account.email}.` : "Create a free account to save your screens.";
+  const fine = isPublicSite() ? hosted : local;
 
   return (
     <div className="home">
@@ -43,6 +48,15 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
         <Logo />
         <span className="spacer" />
         <a className="home-link" href="#how">How it works</a>
+        {isPublicSite() && !account && (
+          <button type="button" className="btn" onClick={onSignIn}>Sign in</button>
+        )}
+        {account && (
+          <>
+            <a className="btn" href="#screens" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>My screens</a>
+            <button type="button" className="btn" onClick={onSignOut}>Sign out</button>
+          </>
+        )}
         {!isPublicSite() && (
           <button type="button" className="btn" data-testid="model" onClick={onOpenSettings} title="Settings">{modelLabel(settings)}</button>
         )}
@@ -69,7 +83,9 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
             {fine} <button type="button" className="link" onClick={() => setImporting(true)}>Start from your own HTML</button>
           </p>
         </section>
-        {!isPublicSite() && <Recent onOpen={onOpen} onError={onError} />}
+        <div id="screens">
+          {(!isPublicSite() || account) && <Recent key={account?.id} onOpen={onOpen} onError={onError} />}
+        </div>
         <Demo />
         <Gallery onPick={onCreate} />
         <HowItWorks />

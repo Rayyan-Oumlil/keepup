@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/server/projects";
 import type { PublicSettings } from "@/lib/server/settings";
+import { isPublicSite } from "@/lib/publicSite";
 import { projectNameFrom } from "@/lib/session/projectName";
+import { AuthDialog } from "./account/AuthDialog";
+import { useAccount } from "./account/useAccount";
 import { deleteJson, getJson, postJson, putJson } from "./api";
 import { Home } from "./home/Home";
 import { SettingsDialog } from "./SettingsDialog";
@@ -96,6 +99,8 @@ export function App({ initialSettings, problem, initialId }: Props) {
   const creating = useRef(false);
   const { open, loading, show, visit, rename } = useRoute(initialId, setError);
   const run = useCallback((task: () => Promise<void>) => void task().catch((e: Error) => setError(e.message)), []);
+  const { account, signOut } = useAccount();
+  const [authOpen, setAuthOpen] = useState(false);
 
   const begin = (name: string, start: Start) => {
     if (creating.current) return;
@@ -112,8 +117,14 @@ export function App({ initialSettings, problem, initialId }: Props) {
     });
   };
   const create = (name: string, start: Start) => {
+    // The hosted site saves to an account, so it asks for one first.
+    if (isPublicSite() && !account) {
+      waiting.current = { name, start };
+      setAuthOpen(true);
+      return;
+    }
     // Pasted markup needs no model.
-    if (settings || "spec" in start) return begin(name, start);
+    if (isPublicSite() || settings || "spec" in start) return begin(name, start);
     waiting.current = { name, start };
     setSettingsOpen(true);
   };
@@ -126,6 +137,19 @@ export function App({ initialSettings, problem, initialId }: Props) {
     waiting.current = null;
     if (asked) begin(asked.name, asked.start);
   };
+
+  const signedIn = () => {
+    setAuthOpen(false);
+    setError(null);
+    const asked = waiting.current;
+    waiting.current = null;
+    if (asked) begin(asked.name, asked.start);
+  };
+  const leave = () =>
+    run(async () => {
+      await signOut();
+      show(null);
+    });
 
   return (
     <>
@@ -167,8 +191,12 @@ export function App({ initialSettings, problem, initialId }: Props) {
           onOpen={visit}
           onOpenSettings={() => setSettingsOpen(true)}
           onError={setError}
+          account={account}
+          onSignIn={() => setAuthOpen(true)}
+          onSignOut={leave}
         />
       )}
+      {authOpen && <AuthDialog onClose={() => ((waiting.current = null), setAuthOpen(false))} onSignedIn={signedIn} />}
       {settingsOpen && (
         <SettingsDialog settings={settings} onClose={() => ((waiting.current = null), setSettingsOpen(false))} onSaved={saved} />
       )}
