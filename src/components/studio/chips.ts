@@ -2,13 +2,11 @@ import { remove, resize } from "@/lib/edit/element";
 import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import { withTheme } from "@/lib/theme/apply";
 import { quickStyles } from "@/lib/theme/quick";
+import { EXAMPLES } from "../home/examples";
 import type { Chip } from "./Dock";
 
-const STARTERS = [
-  "A pricing page for a scheduling app, three plans",
-  "A dashboard for a small shop's sales",
-  "A sign-in screen for a banking app",
-];
+/** A blank screen offers the home page's examples. */
+const STARTERS = EXAMPLES.filter((example) => example.kind !== "landing").map((example) => example.prompt);
 
 type Change = (spec: Spec, key: string) => Spec;
 const bigger: Change = (spec, key) => resize(spec, key, 1);

@@ -1,4 +1,6 @@
 import { LIMITS } from "@/lib/spec/limits";
+import { FONTS } from "@/lib/theme/css";
+import { THEMES } from "@/lib/theme/themes";
 
 /** What model-written or pasted markup is allowed to keep. Everything else is dropped. */
 const HTML_TAGS = [
@@ -9,7 +11,7 @@ const HTML_TAGS = [
   "dd", "details", "summary", "progress", "meter", "time", "mark", "kbd", "address",
 ];
 
-const SVG_TAGS = [
+export const SVG_TAGS = [
   "svg", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon", "g", "defs", "linearGradient",
   "radialGradient", "stop", "text", "tspan",
 ];
@@ -27,15 +29,19 @@ export const VOID = new Set(["img", "input", "br", "hr"]);
 
 export const INLINE = new Set(["a", "span", "strong", "em", "b", "i", "u", "s", "small", "code", "mark", "sup", "sub", "kbd", "time"]);
 
+export const SVG_ATTRIBUTES = [
+  "viewBox", "d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "cx",
+  "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "points", "transform", "opacity", "fill-opacity",
+  "stroke-opacity", "fill-rule", "clip-rule", "offset", "stop-color", "stop-opacity", "gradientUnits",
+  "preserveAspectRatio", "xmlns", "text-anchor", "font-size", "font-weight", "dominant-baseline",
+];
+
 const ATTRIBUTES = [
   "class", "id", "role", "title", "alt", "type", "name", "placeholder", "value", "for", "checked", "disabled",
   "selected", "readonly", "required", "multiple", "rows", "cols", "colspan", "rowspan", "min", "max", "step",
   "width", "height", "href", "src", "style", "open", "label", "scope", "datetime", "lang", "dir", "tabindex",
   "data-icon", "data-section", "data-name",
-  "viewBox", "d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "cx",
-  "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "points", "transform", "opacity", "fill-opacity",
-  "stroke-opacity", "fill-rule", "clip-rule", "offset", "stop-color", "stop-opacity", "gradientUnits",
-  "preserveAspectRatio", "xmlns", "text-anchor", "font-size", "font-weight", "dominant-baseline",
+  ...SVG_ATTRIBUTES,
 ];
 
 const ATTRIBUTE_NAMES = new Map(ATTRIBUTES.map((name) => [name.toLowerCase(), name]));
@@ -60,11 +66,13 @@ export function cleanAttributes(raw: Record<string, string>): Record<string, str
   return Object.fromEntries(clean);
 }
 
+const oneOf = (names: readonly string[]) => new RegExp(`^(${names.join("|")})$`);
+
 export const THEME_TOKENS: Record<string, RegExp> = {
-  theme: /^(paper|ink|studio|clay)$/,
+  theme: oneOf(THEMES),
   primary: /^#[0-9a-f]{3}([0-9a-f]{3})?$/i,
   radius: /^\d(\.\d{1,3})?rem$|^0$/,
-  font: /^(geist|inter|fraunces|space-grotesk|system)$/,
-  headingfont: /^(geist|inter|fraunces|space-grotesk|system)$/,
+  font: oneOf(Object.keys(FONTS)),
+  headingfont: oneOf(Object.keys(FONTS)),
   textscale: /^(0\.[7-9]\d?|1(\.[0-4]\d?)?)$/,
 };

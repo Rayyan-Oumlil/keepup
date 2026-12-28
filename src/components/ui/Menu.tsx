@@ -41,7 +41,7 @@ export function Menu({ label, name, square, children }: Props) {
 
   return (
     <details ref={ref} className="menu">
-      <summary className={square ? "btn btn-square" : "btn btn-soft"} aria-label={name}>{label}</summary>
+      <summary className={square ? "btn btn-square" : "btn"} aria-label={name}>{label}</summary>
       {/* Choosing an action closes the menu; fields inside it stay usable. */}
       <div className="menu-panel" onClick={(e) => (e.target as Element).closest("button") && ref.current && (ref.current.open = false)}>{children}</div>
     </details>

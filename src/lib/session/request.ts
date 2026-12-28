@@ -5,7 +5,7 @@ import { MAX_PINS } from "./pins";
 
 export const MAX_IMAGES = 3;
 /** Base64 length. About 5 MB of picture, the smallest provider limit. */
-export const MAX_IMAGE_CHARS = 7_000_000;
+const MAX_IMAGE_CHARS = 7_000_000;
 export const MAX_BODY_BYTES = 24_000_000;
 
 export const imageSchema = z.object({

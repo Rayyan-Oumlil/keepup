@@ -8,7 +8,7 @@ import { CloseIcon, MicIcon, Wave } from "../ui/icons";
 import { useAttachments } from "../useAttachments";
 
 export type Chip = { label: string; run: () => void };
-export type Target = { key: string; label: string };
+type Target = { key: string; label: string };
 
 type Props = {
   notice: Notice | null;

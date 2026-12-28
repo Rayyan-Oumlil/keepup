@@ -1,7 +1,7 @@
 import { stat } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { readIfPresent, writeAtomic } from "@/lib/server/files";
-import { ROOT_KEY, type Spec } from "@/lib/spec/types";
+import { rootProps, type Spec } from "@/lib/spec/types";
 import { MARKER, screenFiles } from "./components";
 import { themeStylesheet } from "./theme";
 
@@ -24,10 +24,9 @@ export async function writeIntoFolder(directory: string, name: string, spec: Spe
 
   // The folder is the user's own, chosen at runtime: nothing for the bundler to trace.
   const folder = join(/*turbopackIgnore: true*/ resolve(directory), slug(name));
-  const theme = spec.elements[spec.root || ROOT_KEY]?.props ?? {};
   const files: Record<string, string> = {
     ...screenFiles(spec),
-    "theme.css": `/* ${MARKER}. Project ${projectId}. Exporting again overwrites this file. */\n${themeStylesheet(theme)}`,
+    "theme.css": `/* ${MARKER}. Project ${projectId}. Exporting again overwrites this file. */\n${themeStylesheet(rootProps(spec))}`,
   };
 
   const owner = (await readIfPresent(join(/*turbopackIgnore: true*/ folder, "theme.css")))?.match(/Project ([a-z0-9-]+)\./)?.[1];

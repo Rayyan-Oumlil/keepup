@@ -3,7 +3,7 @@ export const PROVIDER_NAMES = ["claude-code", "anthropic", "openai", "google", "
 
 export type ProviderName = (typeof PROVIDER_NAMES)[number];
 
-export type ProviderInfo = {
+type ProviderInfo = {
   label: string;
   needsKey: boolean;
   keyName: string | null;

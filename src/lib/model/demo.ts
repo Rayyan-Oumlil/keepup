@@ -9,18 +9,20 @@ const COLOURS: Record<string, string> = { green: "#16a34a", blue: "#2563eb", red
 const HELP = "The demo model only knows a few requests. Add an API key in Settings to use a real one.";
 const CHUNK = 48;
 
+/** Visibly marks an element's classes: the stand-in for a rewrite of what was picked. */
+const ringed = (classes = "") => `${classes} ring-2 ring-primary`.trim();
+
 export function demoReply({ utterance, spec, scope, pins }: GenerateRequest): string {
   const screen = SCREENS.find((s) => s.match.test(utterance));
   if (isEmptySpec(spec)) return screen?.html ?? FALLBACK_SCREEN;
   if (pins) {
     return pins
-      .map((key) => `<kp-edit target="${key}" mode="attrs" class="${`${spec.elements[key]?.props.class ?? ""} ring-2 ring-primary`.trim().replace(/"/g, "'")}"></kp-edit>`)
+      .map((key) => `<kp-edit target="${key}" mode="attrs" class="${ringed(spec.elements[key]?.props.class).replace(/"/g, "'")}"></kp-edit>`)
       .join("");
   }
   if (scope) {
-    // Stands in for a rewrite of the selection: the same element, visibly changed.
     const element = spec.elements[scope];
-    const marked = { ...element, props: { ...element.props, class: `${element.props.class ?? ""} ring-2 ring-primary`.trim() } };
+    const marked = { ...element, props: { ...element.props, class: ringed(element.props.class) } };
     return serialize({ root: scope, elements: { ...spec.elements, [scope]: marked } }, { keys: true });
   }
   if (/testimonial|quote/i.test(utterance)) return `<kp-edit target="root" mode="append">${TESTIMONIALS}</kp-edit>`;

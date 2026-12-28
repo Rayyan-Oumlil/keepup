@@ -9,7 +9,7 @@ import { Dialog } from "./ui/Dialog";
 type Props = { base: Spec; onImport: (spec: Spec) => void; onClose: () => void };
 
 /** Markup goes through the same allowlist as model replies. */
-export function importHtml(base: Spec, html: string): Spec | null {
+function importHtml(base: Spec, html: string): Spec | null {
   const stream = createDocumentStream(base, null);
   // Also accept markup copied from a React component.
   stream.push(`<kp-page>${html.replace(/\bclassName=/g, "class=")}</kp-page>`);

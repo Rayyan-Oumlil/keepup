@@ -4,7 +4,7 @@ import { claudeFolder } from "./env";
 
 export type Launch = { command: string[]; args: string[]; env: NodeJS.ProcessEnv };
 
-export type Running = {
+type Running = {
   child: ChildProcessWithoutNullStreams;
   /** Resolves with the exit code once the program has ended. */
   ended: Promise<number | null>;

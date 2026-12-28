@@ -48,15 +48,15 @@ export function TopBar(props: Props) {
   return (
     <header className="bar">
       <Logo onClick={props.onHome} />
-      <button type="button" className="btn btn-soft bar-wide" onClick={props.onHome}>New screen</button>
+      <button type="button" className="btn bar-wide" onClick={props.onHome}>New screen</button>
       <div className="project">
         <button type="button" data-testid="project-name" title="Rename" onClick={() => setDialog("rename")}>{props.name}</button>
         <small data-testid="save-state" data-bad={bad}>{SAVE_WORDS[props.saveState]}</small>
       </div>
       <Menu label={<MoreIcon />} name="Screen options" square>
-        <button type="button" className="btn btn-soft" onClick={() => setDialog("rename")}>Rename</button>
-        <button type="button" className="btn btn-soft" onClick={() => setDialog("delete")}>Delete</button>
-        <button type="button" className="btn btn-soft bar-narrow" onClick={props.onOpenSettings}>Settings</button>
+        <button type="button" className="btn" onClick={() => setDialog("rename")}>Rename</button>
+        <button type="button" className="btn" onClick={() => setDialog("delete")}>Delete</button>
+        <button type="button" className="btn bar-narrow" onClick={props.onOpenSettings}>Settings</button>
       </Menu>
       <span className="spacer" />
       <div className="seg bar-wide" role="group" aria-label="Preview width">
@@ -72,8 +72,8 @@ export function TopBar(props: Props) {
         <button type="button" aria-pressed={props.tab === "preview"} onClick={() => props.onTab("preview")}>Preview</button>
         <button type="button" aria-pressed={props.tab === "code"} onClick={() => props.onTab("code")}>Code</button>
       </div>
-      <button type="button" className="btn btn-soft" aria-pressed={props.trying} onClick={props.onTry}>Try it</button>
-      <button type="button" className="btn btn-soft" disabled={!props.canCheck} onClick={props.onCheck}>Check</button>
+      <button type="button" className="btn" aria-pressed={props.trying} onClick={props.onTry}>Try it</button>
+      <button type="button" className="btn" disabled={!props.canCheck} onClick={props.onCheck}>Check</button>
       <div className="bar-end">
         {props.children}
         <button type="button" className="btn bar-wide" data-testid="model" title="Settings" onClick={props.onOpenSettings}>{props.model}</button>

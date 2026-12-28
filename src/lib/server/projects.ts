@@ -8,10 +8,11 @@ import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import { THEMES } from "@/lib/theme/themes";
 import { readIfPresent, withFileLock, writeAtomic } from "./files";
 
-const ID = /^[a-z0-9-]{1,40}$/;
+export const PROJECT_ID = /^[a-z0-9-]{1,40}$/;
+export const projectName = z.string().trim().min(1).max(80);
 
 const fields = {
-  name: z.string().trim().min(1).max(80),
+  name: projectName,
   theme: z.enum(THEMES),
   history: historySchema,
 };
@@ -26,7 +27,7 @@ export const projectUpdateSchema = z
 
 const projectSchema = z.object({
   ...fields,
-  id: z.string().regex(ID),
+  id: z.string().regex(PROJECT_ID),
   /** Counts history writes, so that an older window cannot overwrite a newer one. */
   revision: revision.default(0),
   writer: writer.optional(),
@@ -41,7 +42,7 @@ export class StaleWrite extends Error {
 }
 
 export type Project = z.infer<typeof projectSchema>;
-export type ProjectUpdate = z.infer<typeof projectUpdateSchema>;
+type ProjectUpdate = z.infer<typeof projectUpdateSchema>;
 export type ProjectSummary = Pick<Project, "id" | "name" | "updatedAt">;
 /** Enough to show a project as a picture. */
 export type RecentProject = ProjectSummary & { spec: Spec; steps: number };
@@ -62,7 +63,7 @@ export function createProjectStore(root: string) {
   };
 
   async function get(id: string): Promise<Project | null> {
-    if (!ID.test(id)) return null;
+    if (!PROJECT_ID.test(id)) return null;
     const raw = await readIfPresent(fileFor(id));
     if (raw === null) return null;
     try {
@@ -121,7 +122,7 @@ export function createProjectStore(root: string) {
       });
     },
     async remove(id: string): Promise<void> {
-      if (!ID.test(id)) throw new Error("Invalid project id.");
+      if (!PROJECT_ID.test(id)) throw new Error("Invalid project id.");
       await withFileLock(fileFor(id), () => rm(fileFor(id), { force: true }));
     },
   };

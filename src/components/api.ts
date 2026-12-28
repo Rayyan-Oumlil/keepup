@@ -1,5 +1,5 @@
 /** Calls to the local server. Every failure arrives as an Error with a readable message. */
-export class HttpError extends Error {
+class HttpError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
   }

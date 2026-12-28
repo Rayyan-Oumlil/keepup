@@ -13,7 +13,7 @@ export const BASE_URLS = {
 const TIMEOUT_MS = 15_000;
 const CLAUDE_CODE_MODELS = ["claude-haiku-5-5", "claude-opus-5-6", "claude-sonnet-5-6"];
 
-export type Credentials = { provider: ProviderName; apiKey: string; baseUrl?: string };
+type Credentials = { provider: ProviderName; apiKey: string; baseUrl?: string };
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 

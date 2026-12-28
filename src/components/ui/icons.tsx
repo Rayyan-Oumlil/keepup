@@ -16,7 +16,7 @@ export const PhoneIcon = () => icon(<><rect x="5.500" y="2" width="7" height="14
 export const MoreIcon = () => icon(<path d="M4 9h.01M9 9h.01M14 9h.01" />);
 export const CloseIcon = () => icon(<path d="m5 5 8 8M13 5l-8 8" />, 16);
 
-export const LogoMark = () => (
+const LogoMark = () => (
   <span className="logo-mark" aria-hidden="true">
     <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
       <path d="M3 7v4M7 3v12M11 6v6M15 8v2" />

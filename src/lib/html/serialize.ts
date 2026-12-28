@@ -1,7 +1,7 @@
 import { TEXT, type Spec } from "@/lib/spec/types";
 import { VOID } from "./allow";
 
-export const escapeText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const escapeAttribute = (value: string) => escapeText(value).replace(/"/g, "&quot;");
 

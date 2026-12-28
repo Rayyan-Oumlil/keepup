@@ -8,20 +8,14 @@ import { togglePin } from "./pins";
 import type { GenerateRequest, ReferenceImage } from "./request";
 import { runTurn, type Fetcher, type TurnResult } from "./runTurn";
 
-export type TurnStats = {
-  firstPatchMs: number | null;
-  totalMs: number;
-  applied: number;
-  blocked: number;
-  retried: boolean;
-  model: string | null;
-};
+/** What the history panel says about the latest turn. */
+export type TurnStats = Pick<TurnResult, "firstPatchMs" | "totalMs" | "model">;
 
 export type Notice = { kind: "info" | "error"; text: string };
 
-export type Request = { text: string; images?: ReferenceImage[] };
+type Request = { text: string; images?: ReferenceImage[] };
 
-export type SessionState = {
+type SessionState = {
   history: History;
   /** What is on screen while a turn has not been recorded yet. */
   preview: Spec | null;
@@ -38,13 +32,12 @@ export type SessionState = {
   queued: string[];
   /** Queued requests that will not run, handed back so nothing typed is lost. */
   returned: { id: number; text: string } | null;
-  draftStats: { started: number; discarded: number };
 };
 
 export const pinsOf = ({ selected, also }: Pick<SessionState, "selected" | "also">): string[] =>
   selected ? [selected, ...also] : [];
 
-export type Direction = "parent" | "child" | "next" | "prev";
+type Direction = "parent" | "child" | "next" | "prev";
 
 type Turn = {
   controller: AbortController;
@@ -91,7 +84,6 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
     lastTurn: null,
     queued: [],
     returned: null,
-    draftStats: { started: 0, discarded: 0 },
   };
   let turn: Turn | null = null;
   let voice: DraftState = IDLE;
@@ -160,8 +152,7 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
     running.controller.abort();
     if (running.draft) {
       turn = null;
-      const { started, discarded } = state.draftStats;
-      update({ preview: null, working: false, drafting: false, draftStats: { started, discarded: discarded + 1 } });
+      update({ preview: null, working: false, drafting: false });
     } else record(running);
   }
 
@@ -169,7 +160,6 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
     if (turn !== running) return;
     running.done = true;
     running.spec = result.applied ? result.spec : null;
-    const blocked = result.problems.length;
     const problem = result.error ?? (!result.applied && !result.aborted ? "Nothing changed." : null);
     update({
       working: false,
@@ -177,17 +167,10 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
       retry: problem ? { text: running.label, images: running.images } : null,
       notice: problem
         ? { kind: "error", text: problem }
-        : blocked
+        : result.problems.length
           ? { kind: "info", text: blockedText(result.problems) }
           : null,
-      lastTurn: {
-        firstPatchMs: result.firstPatchMs,
-        totalMs: result.totalMs,
-        applied: result.applied,
-        blocked,
-        retried: result.retried,
-        model: result.model,
-      },
+      lastTurn: { firstPatchMs: result.firstPatchMs, totalMs: result.totalMs, model: result.model },
     });
     if (running.draft) return;
     record(running);
@@ -254,14 +237,7 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
     const target = first && first !== spec.root ? first : null;
     const running: Turn = { controller: new AbortController(), label: utterance, images, target, draft, done: false, spec: null };
     turn = running;
-    const { started, discarded } = state.draftStats;
-    update({
-      notice: null,
-      retry: null,
-      drafting: draft,
-      working: true,
-      draftStats: { started: started + (draft ? 1 : 0), discarded },
-    });
+    update({ notice: null, retry: null, drafting: draft, working: true });
     return runModel(running, aim);
   }
 
@@ -306,23 +282,25 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
     update({ ...picked(pins), notice: null });
   };
 
+  function submit(utterance: string, images?: ReferenceImage[]): Promise<void> {
+    const text = utterance.trim();
+    if (!text) return Promise.resolve();
+    takeOver();
+    const command = commandOf(text);
+    const busy = turn && !turn.draft;
+    if (!busy || command === "undo" || command === "redo") return start(text, false, images);
+    if (command === "stop") stop();
+    else setLine([...line, { text, images, picked: { selected: state.selected, also: state.also, hovered } }]);
+    return Promise.resolve();
+  }
+
   return {
     getState: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    submit(utterance: string, images?: ReferenceImage[]): Promise<void> {
-      const text = utterance.trim();
-      if (!text) return Promise.resolve();
-      takeOver();
-      const command = commandOf(text);
-      const busy = turn && !turn.draft;
-      if (!busy || command === "undo" || command === "redo") return start(text, false, images);
-      if (command === "stop") stop();
-      else setLine([...line, { text, images, picked: { selected: state.selected, also: state.also, hovered } }]);
-      return Promise.resolve();
-    },
+    submit,
     /**
      * Records a screen made without a model: a theme change or an import. A change
      * given as a function is applied to what a running turn had drawn so far.
@@ -356,9 +334,8 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
         } else if (command.type === "promote-draft") {
           if (turn?.draft) promote();
           // Commands and new screens are never drafted, so run them now.
-          else if (event.type === "final") void this.submit(event.text);
-        }
-        else void this.submit(command.text);
+          else if (event.type === "final") void submit(event.text);
+        } else void submit(command.text);
       }
     },
     stop,

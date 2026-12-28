@@ -63,7 +63,7 @@ describe("session", () => {
     await session.submit("a login form");
     expect(session.getState().history.nodes).toHaveLength(2);
     expect(session.getState()).toMatchObject({ working: false, preview: null });
-    expect(session.getState().lastTurn).toMatchObject({ applied: 1 });
+    expect(session.getState().lastTurn).toMatchObject({ totalMs: expect.any(Number) });
   });
 
   it("shows errors and leaves the screen alone", async () => {
@@ -167,7 +167,7 @@ describe("drafting from speech", () => {
     expect(session.getState().history.nodes).toHaveLength(1);
     session.speech({ type: "final", text: "Make it green." });
     expect(session.getState().history.nodes).toHaveLength(2);
-    expect(session.getState()).toMatchObject({ drafting: false, preview: null, draftStats: { started: 1, discarded: 0 } });
+    expect(session.getState()).toMatchObject({ drafting: false, preview: null });
   });
 
   it("does not spend the design model on a half-spoken new screen", async () => {
@@ -201,7 +201,7 @@ describe("drafting from speech", () => {
     await tick();
     session.speech({ type: "interim", text: "rework the page no wait" });
     await tick();
-    expect(session.getState()).toMatchObject({ preview: null, drafting: false, draftStats: { discarded: 1 } });
+    expect(session.getState()).toMatchObject({ preview: null, drafting: false });
     expect(spec(session)).toBe(page);
   });
 

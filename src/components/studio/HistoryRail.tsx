@@ -1,6 +1,6 @@
 import type { History, HistoryNode } from "@/lib/history/tree";
 import type { TurnStats } from "@/lib/session/controller";
-import { isEmptySpec } from "@/lib/spec/types";
+import { isEmptySpec, rootProps } from "@/lib/spec/types";
 import { themeVariables } from "@/lib/theme/css";
 
 /** Only a branch adds indentation; a straight line stays flat. */
@@ -18,7 +18,7 @@ function depthOf(history: History, id: number): number {
 /** Three strokes in the screen's own colours, so a change of look shows in the list. */
 function Glyph({ node }: { node: HistoryNode }) {
   if (isEmptySpec(node.spec)) return <span className="take-art take-blank" aria-hidden="true" />;
-  const vars = themeVariables(node.spec.elements[node.spec.root]?.props);
+  const vars = themeVariables(rootProps(node.spec));
   return (
     <span className="take-art" aria-hidden="true" style={{ background: vars["--background"] }}>
       <i style={{ width: "80%", background: vars["--foreground"] }} />

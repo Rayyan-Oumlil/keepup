@@ -1,6 +1,5 @@
-import { ROOT_KEY, type Spec } from "@/lib/spec/types";
-import { contrastRatio, readableOn, THEME_TOKENS_BY_NAME, themeVariables } from "./css";
-import { THEMES, type Theme } from "./themes";
+import { ROOT_KEY, rootProps, type Spec } from "@/lib/spec/types";
+import { channelsOf, contrastRatio, readableOn, THEME_TOKENS_BY_NAME, themeName, themeVariables } from "./css";
 
 function replaceProps(spec: Spec, props: Record<string, string>): Spec {
   const key = spec.root || ROOT_KEY;
@@ -10,15 +9,14 @@ function replaceProps(spec: Spec, props: Record<string, string>): Spec {
 
 /** The same screen with new theme tokens on its root. A preset clears the overrides. */
 export function withTheme(spec: Spec, changes: Record<string, string>): Spec {
-  return replaceProps(spec, changes.theme ? changes : { ...spec.elements[spec.root]?.props, ...changes });
+  return replaceProps(spec, changes.theme ? changes : { ...rootProps(spec), ...changes });
 }
 
 const hex = (channel: number) => Math.round(channel).toString(16).padStart(2, "0");
 
 /** The same hue, moved towards white until it reads on a dark background. */
 function legibleOnDark(colour: string, background: string): string {
-  const full = colour.length === 4 ? [...colour.slice(1)].map((c) => c + c).join("") : colour.slice(1);
-  const channels = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  const channels = channelsOf(colour);
   for (let mix = 0; mix < 1; mix += 0.05) {
     const lighter = `#${channels.map((c) => hex(c + (255 - c) * mix)).join("")}`;
     if (contrastRatio(lighter, background) >= 4.5) return lighter;
@@ -36,7 +34,7 @@ const modeOf = (props: Props): Mode => (readableOn(themeVariables(props)["--back
  * back restores what was there. `light` is the theme to use if none was remembered.
  */
 function inMode(props: Props, mode: Mode, light = "paper"): Props {
-  const theme = (THEMES.includes(props.theme as Theme) ? props.theme : THEMES[0]) as Theme;
+  const theme = themeName(props);
   const tokens = THEME_TOKENS_BY_NAME[theme];
   const primary = themeVariables(props)["--primary"];
   const kept = {
@@ -56,7 +54,7 @@ function inMode(props: Props, mode: Mode, light = "paper"): Props {
   return { ...rest, theme: lighttheme ?? light, primary: untouched ? lightprimary : primary };
 }
 
-export const withMode = (spec: Spec, mode: Mode): Spec => replaceProps(spec, inMode(spec.elements[spec.root]?.props ?? {}, mode));
+export const withMode = (spec: Spec, mode: Mode): Spec => replaceProps(spec, inMode(rootProps(spec), mode));
 
 /**
  * Root tokens after a model changes the theme of an existing screen. Switching only

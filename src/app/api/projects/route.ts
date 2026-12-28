@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { fail, projectStore } from "@/lib/server/context";
-import { readJsonBody } from "@/lib/server/requests";
+import { projectStore } from "@/lib/server/context";
+import { projectName } from "@/lib/server/projects";
+import { fail, readJsonBody } from "@/lib/server/requests";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const schema = z.object({ name: z.string().trim().min(1).max(80) });
+const schema = z.object({ name: projectName });
 
 export async function GET() {
   return Response.json({ projects: await projectStore().list() });

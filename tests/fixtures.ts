@@ -1,7 +1,4 @@
-import { fromComponents, type ComponentScreen } from "../eval/convert";
-import screens from "./component-screens.json";
-
-export const demo = (name: keyof typeof screens) => fromComponents(screens[name] as unknown as ComponentScreen);
+import { fromComponents } from "../eval/convert";
 
 export const pricing = fromComponents({
   root: "page",

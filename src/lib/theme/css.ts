@@ -1,15 +1,24 @@
 /** Design tokens shared by the preview and the exported project. */
 import { THEMES, type Theme } from "./themes";
 
+const webFont = (face: string, name: string, fallback: string) => ({
+  family: `'${face}', ${fallback}`,
+  face,
+  package: `@fontsource-variable/${name}`,
+});
+
 export const FONTS = {
-  geist: { family: "'Geist Variable', ui-sans-serif, system-ui, sans-serif", package: "@fontsource-variable/geist" },
-  inter: { family: "'Inter Variable', ui-sans-serif, system-ui, sans-serif", package: "@fontsource-variable/inter" },
-  fraunces: { family: "'Fraunces Variable', Georgia, serif", package: "@fontsource-variable/fraunces" },
-  "space-grotesk": { family: "'Space Grotesk Variable', ui-sans-serif, sans-serif", package: "@fontsource-variable/space-grotesk" },
-  system: { family: "ui-sans-serif, system-ui, sans-serif", package: null },
+  geist: webFont("Geist Variable", "geist", "ui-sans-serif, system-ui, sans-serif"),
+  inter: webFont("Inter Variable", "inter", "ui-sans-serif, system-ui, sans-serif"),
+  fraunces: webFont("Fraunces Variable", "fraunces", "Georgia, serif"),
+  "space-grotesk": webFont("Space Grotesk Variable", "space-grotesk", "ui-sans-serif, sans-serif"),
+  system: { family: "ui-sans-serif, system-ui, sans-serif", face: null, package: null },
 } as const;
 
-export type FontName = keyof typeof FONTS;
+type FontName = keyof typeof FONTS;
+
+/** The fonts that come as files, which the preview loads and serves itself. */
+export const WEB_FONTS = Object.entries(FONTS).flatMap(([name, { face }]) => (face ? [{ name, face }] : []));
 
 type Tokens = {
   colors: Record<string, string>;
@@ -46,14 +55,22 @@ export const THEME_TOKENS_BY_NAME: Record<Theme, Tokens> = {
   },
 };
 
-const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme);
+/** The theme a screen uses, falling back to the first for none or an unknown one. */
+export const themeName = (props: Record<string, string>): Theme =>
+  THEMES.includes(props.theme as Theme) ? (props.theme as Theme) : THEMES[0];
+
 const fontOf = (value: string | undefined, fallback: FontName): FontName =>
   value && Object.hasOwn(FONTS, value) ? (value as FontName) : fallback;
 
+/** Red, green and blue of a `#rgb` or `#rrggbb` colour, from 0 to 255. */
+export function channelsOf(hex: string): number[] {
+  const full = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join("") : hex.slice(1);
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+}
+
 function luminanceOf(hex: string): number {
-  const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex;
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const channel = parseInt(full.slice(i, i + 2), 16) / 255;
+  const [r, g, b] = channelsOf(hex).map((value) => {
+    const channel = value / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -72,7 +89,7 @@ const TEXT_SIZES = { xs: 0.75, sm: 0.875, base: 1, lg: 1.125, xl: 1.25, "2xl": 1
 
 /** The CSS variables for a screen, from the theme on its root plus any overrides. */
 export function themeVariables(props: Record<string, string> = {}): Record<string, string> {
-  const theme = THEME_TOKENS_BY_NAME[isTheme(props.theme) ? props.theme : THEMES[0]];
+  const theme = THEME_TOKENS_BY_NAME[themeName(props)];
   const colors: Record<string, string> = { ...theme.colors };
   if (props.primary) Object.assign(colors, { primary: props.primary, ring: props.primary, "primary-foreground": readableOn(props.primary) });
   return {
@@ -85,10 +102,12 @@ export function themeVariables(props: Record<string, string> = {}): Record<strin
   };
 }
 
-export const fontsUsed = (props: Record<string, string> = {}): FontName[] => {
-  const theme = THEME_TOKENS_BY_NAME[isTheme(props.theme) ? props.theme : THEMES[0]];
-  return [...new Set([fontOf(props.font, theme.font), fontOf(props.headingfont, theme.headingfont)])];
-};
+/** The font packages an exported screen has to install and import. */
+export function fontPackages(props: Record<string, string> = {}): string[] {
+  const theme = THEME_TOKENS_BY_NAME[themeName(props)];
+  const used = new Set([fontOf(props.font, theme.font), fontOf(props.headingfont, theme.headingfont)]);
+  return [...used].flatMap((name) => FONTS[name].package ?? []);
+}
 
 const COLOR_NAMES = Object.keys(THEME_TOKENS_BY_NAME.paper.colors);
 

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { WEB_FONTS } from "@/lib/theme/css";
 
 export const runtime = "nodejs";
 
@@ -14,10 +15,7 @@ const FILES: Record<string, { path: string; type: string }> = {
   "tailwind.js": { path: "@tailwindcss/browser/dist/index.global.js", type: script },
   "lucide.js": { path: "lucide/dist/umd/lucide.min.js", type: script },
   "axe.js": { path: "axe-core/axe.min.js", type: script },
-  "geist.woff2": font("geist"),
-  "inter.woff2": font("inter"),
-  "fraunces.woff2": font("fraunces"),
-  "space-grotesk.woff2": font("space-grotesk"),
+  ...Object.fromEntries(WEB_FONTS.map(({ name }) => [`${name}.woff2`, font(name)])),
 };
 
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {

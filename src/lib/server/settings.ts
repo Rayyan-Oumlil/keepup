@@ -24,6 +24,12 @@ export function publicSettings({ apiKey, ...rest }: Settings): PublicSettings {
   return { ...rest, hasKey: Boolean(apiKey), keyHint: apiKey.length > 8 ? apiKey.slice(-4) : "" };
 }
 
+/** A stored key is only ever sent to the provider and address it was entered for. */
+export function keyFor(saved: Settings | null, target: Pick<SettingsInput, "provider" | "apiKey" | "baseUrl">): string {
+  if (target.apiKey) return target.apiKey;
+  return saved?.provider === target.provider && saved.baseUrl === target.baseUrl ? saved.apiKey : "";
+}
+
 function fromEnv(env: Record<string, string | undefined>): Settings | null {
   if (!env.MODEL_PROVIDER) return null;
   const parsed = z.enum(PROVIDER_NAMES).safeParse(env.MODEL_PROVIDER);
@@ -59,9 +65,7 @@ export function createSettingsStore(root: string, env: Record<string, string | u
     load,
     async save(input: SettingsInput): Promise<Settings> {
       const previous = await load().catch(() => null);
-      // A stored key is only ever sent to the provider and address it was entered for.
-      const sameTarget = previous?.provider === input.provider && previous.baseUrl === input.baseUrl;
-      const apiKey = input.apiKey || (sameTarget ? previous.apiKey : "");
+      const apiKey = keyFor(previous, input);
       if (!apiKey && PROVIDERS[input.provider].needsKey) throw new Error("Enter the API key for this provider.");
       const next: Settings = { ...input, apiKey };
       await writeAtomic(path, JSON.stringify(next, null, 2));

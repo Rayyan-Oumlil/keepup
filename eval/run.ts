@@ -2,7 +2,6 @@
 // model saved in Settings, so it uses your plan or costs money. Options: --set=heldout --model=<id>
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { claudePool } from "../src/lib/model/claude";
-import { tierFor } from "../src/lib/model/tier";
 import { runTurn } from "../src/lib/session/runTurn";
 import type { Spec } from "../src/lib/spec/types";
 import { fromComponents, type ComponentScreen } from "./convert";
@@ -82,7 +81,8 @@ const at = (field: "firstPatchMs" | "totalMs", share: number) => {
 };
 const summary = {
   set,
-  model: `${settings.provider}: ${tierFor({ utterance: "x", spec: screens[cases[0].screen], scope: null }) === "edit" ? settings.editModel : settings.designModel}`,
+  // Every case changes an existing screen, so the edit model answers all of them.
+  model: `${settings.provider}: ${settings.editModel}`,
   onTarget: `${results.filter((r) => r.ok).length}/${results.length}`,
   firstChangeMs: { p50: at("firstPatchMs", 0.5), p90: at("firstPatchMs", 0.9) },
   totalMs: { p50: at("totalMs", 0.5), p90: at("totalMs", 0.9) },

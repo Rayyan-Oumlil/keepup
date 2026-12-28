@@ -1,8 +1,8 @@
 "use client";
 
-import { componentSource } from "@/lib/export/components";
 import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import { download, postJson } from "./api";
+import { copyCode } from "./copyCode";
 import { Menu } from "./ui/Menu";
 
 type Props = {
@@ -20,11 +20,7 @@ export function ExportMenu({ spec, name, projectId, selected, folder, onDone, on
   const empty = isEmptySpec(spec);
   const run = (task: () => Promise<string>) => () => void task().then(onDone, (e: Error) => onError(e.message));
 
-  const copy = run(async () => {
-    const code = selected ? componentSource(spec, selected, "Component") : componentSource(spec, spec.root, "Screen");
-    await navigator.clipboard.writeText(code);
-    return selected ? "Copied the selected element as a React component." : "Copied the screen as a React component.";
-  });
+  const copy = run(() => copyCode(spec, selected));
   const zip = run(async () => {
     await download("/api/export", { spec }, "keepup-export.zip");
     return "Downloaded a Vite project.";
@@ -37,12 +33,12 @@ export function ExportMenu({ spec, name, projectId, selected, folder, onDone, on
   return (
     <Menu label="Export">
       <div style={{ display: "grid", gap: 6 }}>
-        <button className="btn btn-soft" disabled={empty} onClick={copy}>{selected ? "Copy selected element" : "Copy React code"}</button>
-        <button className="btn btn-soft" disabled={empty} onClick={zip}>Download project (.zip)</button>
-        <button className="btn btn-soft" disabled={empty || !folder} title={folder ?? "Set the folder in Settings"} onClick={write}>
+        <button className="btn" disabled={empty} onClick={copy}>{selected ? "Copy selected element" : "Copy React code"}</button>
+        <button className="btn" disabled={empty} onClick={zip}>Download project (.zip)</button>
+        <button className="btn" disabled={empty || !folder} title={folder ?? "Set the folder in Settings"} onClick={write}>
           Write to folder
         </button>
-        <button className="btn btn-soft" onClick={onImport}>Import HTML…</button>
+        <button className="btn" onClick={onImport}>Import HTML…</button>
       </div>
     </Menu>
   );

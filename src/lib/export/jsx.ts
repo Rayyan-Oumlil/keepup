@@ -1,6 +1,6 @@
 /** One element of the tree as JSX. */
 import { icons } from "lucide";
-import { TAGS, VOID } from "@/lib/html/allow";
+import { SVG_ATTRIBUTES, SVG_TAGS, VOID } from "@/lib/html/allow";
 import { TEXT, type Spec, type UIElement } from "@/lib/spec/types";
 
 const PLACEHOLDER_SVG =
@@ -29,14 +29,9 @@ const ONLY_ON: Record<string, string[]> = {
   max: ["input", "meter", "progress"], step: ["input"], href: ["a"], src: ["img", "input"], open: ["details"],
   label: ["option"], scope: ["td", "th"], datetime: ["time"],
 };
-const SVG = new Set([...TAGS.values()].slice([...TAGS.values()].indexOf("svg")));
+const SVG = new Set(SVG_TAGS);
 const SIZED = new Set(["img", "input"]);
-const SVG_ONLY = new Set([
-  "viewBox", "d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "cx", "cy",
-  "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "points", "transform", "opacity", "fill-opacity", "stroke-opacity",
-  "fill-rule", "clip-rule", "offset", "stop-color", "stop-opacity", "gradientUnits", "preserveAspectRatio", "xmlns",
-  "text-anchor", "font-size", "font-weight", "dominant-baseline",
-]);
+const SVG_ONLY = new Set(SVG_ATTRIBUTES);
 
 function fits(tag: string, name: string, value: string): boolean {
   if (SVG_ONLY.has(name)) return SVG.has(tag);

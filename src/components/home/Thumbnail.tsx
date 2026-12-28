@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Spec } from "@/lib/spec/types";
+import { rootProps, type Spec } from "@/lib/spec/types";
 import { themeVariables } from "@/lib/theme/css";
 
 const WIDTH = 1024;
@@ -24,7 +24,7 @@ export function Thumbnail({ spec, title }: { spec: Spec; title: string }) {
     if (!node) return;
     const draw = (event: MessageEvent) => {
       if (event.source !== node.contentWindow || event.data.type !== "ready") return;
-      const vars = themeVariables(spec.elements[spec.root]?.props);
+      const vars = themeVariables(rootProps(spec));
       node.contentWindow?.postMessage({ type: "render", spec, vars }, "*");
       node.contentWindow?.postMessage({ type: "view", view: { interactive: true } }, "*");
     };

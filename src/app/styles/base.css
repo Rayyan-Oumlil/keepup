@@ -38,7 +38,6 @@ button:disabled { cursor: default; }
 .btn-solid { border: 0; background: var(--solid); color: #121210; font-weight: 600; }
 .btn-solid:hover:not(:disabled) { filter: brightness(1.07); }
 .btn-square { width: 40px; padding: 0; }
-.btn-soft { border-radius: 9px; }
 .btn-danger { border: 0; background: #ff8a8a; color: #2a0d0d; font-weight: 600; }
 
 .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; }
@@ -71,7 +70,6 @@ textarea.field { resize: vertical; font-family: ui-monospace, "Cascadia Mono", m
 
 .banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; padding: 10px 16px; border-radius: 14px; border: 1px solid #8a4a5a; background: #3a1d2c; color: var(--bad); }
 .banner > span { margin-right: auto; }
-.banner-info { border-color: var(--line); background: var(--glass); color: var(--muted); }
 
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
 

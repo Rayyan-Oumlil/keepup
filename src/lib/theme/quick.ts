@@ -1,9 +1,9 @@
 /** One-press restyles. They only change theme tokens, so no model is needed. */
-import type { Spec } from "@/lib/spec/types";
+import { rootProps, type Spec } from "@/lib/spec/types";
 import { withMode } from "./apply";
 import { themeVariables } from "./css";
 
-export type QuickStyle = { label: string; changes: Record<string, string> };
+type QuickStyle = { label: string; changes: Record<string, string> };
 
 const CORNERS = ["0", "0.375rem", "0.75rem", "1.25rem"];
 const COLOURS = ["#2b3ff2", "#0b7a5c", "#b4400b", "#0e7490", "#be123c"];
@@ -13,11 +13,11 @@ const size = (value: string) => parseFloat(value) || 0;
 
 const modeChip = (mode: "dark" | "light", spec: Spec): QuickStyle => ({
   label: mode === "dark" ? "Make it dark" : "Make it light",
-  changes: withMode(spec, mode).elements[spec.root].props,
+  changes: rootProps(withMode(spec, mode)),
 });
 
 export function quickStyles(spec: Spec): QuickStyle[] {
-  const props = spec.elements[spec.root]?.props ?? {};
+  const props = rootProps(spec);
   const variables = themeVariables(props);
   const radius = size(variables["--radius"]);
   const rounder = CORNERS.find((value) => size(value) > radius);

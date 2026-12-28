@@ -9,6 +9,8 @@ const ARROWS = { ArrowUp: "parent", ArrowDown: "child", ArrowRight: "next", Arro
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && ["INPUT", "TEXTAREA", "SELECT", "PRE"].includes(target.tagName);
 
+const isUndoKey = (press: KeyPress | KeyboardEvent) => (press.ctrlKey || press.metaKey) && press.key.toLowerCase() === "z";
+
 /** Escape, arrows and undo, from the app window or from inside the preview frame. */
 export function useStudioKeys(session: Session, onEscape: () => void) {
   const onKey = useCallback(
@@ -16,7 +18,7 @@ export function useStudioKeys(session: Session, onEscape: () => void) {
       if (press.key === "Escape") return void (session.stop(), session.select(null), onEscape());
       const direction = ARROWS[press.key as keyof typeof ARROWS];
       if (direction) session.navigate(direction);
-      if ((press.ctrlKey || press.metaKey) && press.key.toLowerCase() === "z") {
+      if (isUndoKey(press)) {
         if (press.shiftKey) session.redo();
         else session.undo();
       }
@@ -30,7 +32,7 @@ export function useStudioKeys(session: Session, onEscape: () => void) {
       // An open dialog handles its own keys.
       if (document.querySelector("dialog[open]")) return;
       // Keep the browser from scrolling or undoing while the screen is being navigated.
-      const ours = (ARROWS[event.key as keyof typeof ARROWS] && session.getState().selected) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z");
+      const ours = (ARROWS[event.key as keyof typeof ARROWS] && session.getState().selected) || isUndoKey(event);
       if (ours) event.preventDefault();
       onKey(event);
     };

@@ -1,6 +1,6 @@
 import type { MiniKind } from "./Minis";
 
-export type Example = { kind: MiniKind; chip: string; title: string; prompt: string };
+type Example = { kind: MiniKind; chip: string; title: string; prompt: string };
 
 /** The same sentences are on the chips, the cards and the gallery. */
 export const EXAMPLES: Example[] = [

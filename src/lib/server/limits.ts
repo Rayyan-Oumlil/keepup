@@ -1,14 +1,11 @@
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 
-export type Take = { ok: true } | { ok: false; reason: string };
+type Take = { ok: true } | { ok: false; reason: string };
 
 type Options = { perMinute: number; perDay: number; now?: () => number };
 
-/**
- * In-memory limiter. It is per server instance, so on serverless hosting it is a
- * speed bump only: also set a hard spend cap with the model provider.
- */
+/** In memory, so a restart resets it. It is no substitute for a spend cap with the provider. */
 export function createLimiter({ perMinute, perDay, now = Date.now }: Options) {
   const recent = new Map<string, readonly number[]>();
   let dayStart = now();

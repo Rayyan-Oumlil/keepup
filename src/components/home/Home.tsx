@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { PublicSettings } from "@/lib/server/settings";
 import type { ReferenceImage } from "@/lib/session/request";
-import type { Spec } from "@/lib/spec/types";
+import { EMPTY_SPEC, type Spec } from "@/lib/spec/types";
 import { ImportDialog } from "../ImportDialog";
 import { modelLabel } from "../modelLabel";
 import { Logo } from "../ui/icons";
@@ -15,7 +15,6 @@ import { Mini } from "./Minis";
 import { PromptBox } from "./PromptBox";
 import { Recent } from "./Recent";
 
-const NOTHING: Spec = { root: "", elements: {} };
 const RUNS_ON: Record<string, string> = {
   "claude-code": "Runs on this computer with your own Claude plan.",
   demo: "Demo model: replies are scripted. Choose a real model to design your own screens.",
@@ -81,7 +80,7 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
         <Logo />
         <span>Screens are saved on this computer.</span>
       </footer>
-      {importing && <ImportDialog base={NOTHING} onClose={() => setImporting(false)} onImport={(spec) => (setImporting(false), onImport(spec))} />}
+      {importing && <ImportDialog base={EMPTY_SPEC} onClose={() => setImporting(false)} onImport={(spec) => (setImporting(false), onImport(spec))} />}
     </div>
   );
 }

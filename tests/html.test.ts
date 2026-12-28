@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { serialize } from "@/lib/html/serialize";
 import { createDocumentStream } from "@/lib/html/stream";
-import { EMPTY_SPEC, isEmptySpec, type Spec } from "@/lib/spec/types";
+import { EMPTY_SPEC, type Spec } from "@/lib/spec/types";
 import { deepFreeze } from "./fixtures";
 import { build, findKey, textOf, typesOf } from "./helpers";
 

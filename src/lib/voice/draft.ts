@@ -9,7 +9,7 @@ export type DraftEvent =
   | { type: "final"; text: string }
   | { type: "cancel" };
 
-export type DraftCommand =
+type DraftCommand =
   | { type: "start-draft"; text: string }
   | { type: "abort-draft" }
   | { type: "promote-draft" }

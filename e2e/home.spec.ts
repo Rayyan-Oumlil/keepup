@@ -2,7 +2,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import type { Page } from "@playwright/test";
-import { build, DATA, expect, openEmpty, screen, send, stop, test } from "./helpers";
+import { build, DATA, expect, openEmpty, screen, stop, test } from "./helpers";
 
 const AXE = createRequire(join(process.cwd(), "package.json")).resolve("axe-core/axe.min.js");
 

@@ -1,20 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { rootCss, TAILWIND_THEME } from "@/lib/theme/css";
+import { rootCss, TAILWIND_THEME, WEB_FONTS } from "@/lib/theme/css";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FONT_FACES = [
-  ["Geist Variable", "geist"],
-  ["Inter Variable", "inter"],
-  ["Fraunces Variable", "fraunces"],
-  ["Space Grotesk Variable", "space-grotesk"],
-];
-
 function document(nonce: string): string {
-  const faces = FONT_FACES.map(
-    ([family, file]) =>
-      `@font-face{font-family:'${family}';font-weight:100 900;font-display:swap;src:url(/api/vendor/${file}.woff2) format('woff2')}`,
+  const faces = WEB_FONTS.map(
+    ({ name, face }) =>
+      `@font-face{font-family:'${face}';font-weight:100 900;font-display:swap;src:url(/api/vendor/${name}.woff2) format('woff2')}`,
   ).join("");
   const script = (src: string) => `<script nonce="${nonce}" src="${src}"></script>`;
   return `<!doctype html>

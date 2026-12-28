@@ -1,6 +1,6 @@
 /** How far the draggable edges of the studio can go. */
 export const RAIL = { normal: 208, min: 150, max: 420, hideBelow: 90 } as const;
-export const SCREEN_MIN = 320;
+const SCREEN_MIN = 320;
 
 /** Dragged narrow enough, the history hides; otherwise it stays readable. */
 export function railWidth(wanted: number): number {

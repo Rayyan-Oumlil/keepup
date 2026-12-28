@@ -7,7 +7,7 @@ import { serialize } from "@/lib/html/serialize";
 import { sanitizeSpec } from "@/lib/html/sanitize";
 import { currentSpec, type History } from "@/lib/history/tree";
 import type { createProjectStore } from "@/lib/server/projects";
-import { isEmptySpec } from "@/lib/spec/types";
+import { isEmptySpec, rootProps } from "@/lib/spec/types";
 
 type Store = ReturnType<typeof createProjectStore>;
 
@@ -29,7 +29,7 @@ async function screen(store: Store, wanted: string, format: "react" | "html") {
 
   const spec = sanitizeSpec(currentSpec(project.history as History));
   if (isEmptySpec(spec)) return reply(`"${project.name}" has no screen yet.`, true);
-  const theme = themeStylesheet(spec.elements[spec.root].props);
+  const theme = themeStylesheet(rootProps(spec));
   if (format === "html") return reply(`<!-- theme.css\n${theme}\n-->\n${serialize(spec)}`);
 
   const files = Object.entries({ ...screenFiles(spec), "theme.css": theme });

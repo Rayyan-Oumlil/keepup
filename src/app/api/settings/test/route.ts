@@ -1,16 +1,11 @@
-import { z } from "zod";
 import { listModels } from "@/lib/model/connection";
-import { PROVIDER_NAMES } from "@/lib/model/providers";
-import { fail, settingsStore } from "@/lib/server/context";
-import { readJsonBody } from "@/lib/server/requests";
+import { settingsStore } from "@/lib/server/context";
+import { fail, readJsonBody } from "@/lib/server/requests";
+import { keyFor, settingsInputSchema } from "@/lib/server/settings";
 
 export const runtime = "nodejs";
 
-const schema = z.object({
-  provider: z.enum(PROVIDER_NAMES),
-  apiKey: z.string().trim().max(500).optional(),
-  baseUrl: z.url({ protocol: /^https?$/ }).max(300).optional(),
-});
+const schema = settingsInputSchema.pick({ provider: true, apiKey: true, baseUrl: true });
 
 /** Checks a key and lists the models it can use. Nothing is saved. */
 export async function POST(request: Request) {
@@ -21,11 +16,8 @@ export async function POST(request: Request) {
   const { provider, baseUrl } = parsed.data;
 
   const saved = await settingsStore().load().catch(() => null);
-  // The saved key is only reused for the provider and address it was saved for.
-  const sameTarget = saved?.provider === provider && saved.baseUrl === baseUrl;
-  const apiKey = parsed.data.apiKey || (sameTarget ? saved.apiKey : "");
   try {
-    return Response.json({ models: await listModels({ provider, apiKey, baseUrl }) });
+    return Response.json({ models: await listModels({ provider, apiKey: keyFor(saved, parsed.data), baseUrl }) });
   } catch (error) {
     return fail(400, (error as Error).message);
   }

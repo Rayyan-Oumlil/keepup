@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { isEmptySpec, type Spec } from "@/lib/spec/types";
+import { isEmptySpec, rootProps, type Spec } from "@/lib/spec/types";
 import { screenWidth } from "@/lib/studio/sizes";
 import { themeVariables } from "@/lib/theme/css";
 import { Splitter } from "./ui/Splitter";
@@ -11,7 +11,7 @@ export type Issue = { id: string; help: string; impact: string | null; key: stri
 export type Report = { width: number; issues: Issue[]; error?: string };
 export type KeyPress = { key: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
-export const WIDTHS: Record<Viewport, number> = { mobile: 390, tablet: 834, desktop: 1280 };
+const WIDTHS: Record<Viewport, number> = { mobile: 390, tablet: 834, desktop: 1280 };
 
 const EDGE = 14;
 
@@ -89,8 +89,8 @@ export function Preview(props: Props) {
   // At most one redraw per frame while a reply is streaming in.
   useEffect(() => {
     if (!ready) return;
-    const root = spec.elements[spec.root]?.props;
-    const handle = requestAnimationFrame(() => post({ type: "render", spec, vars: themeVariables(root), follow }));
+    const vars = themeVariables(rootProps(spec));
+    const handle = requestAnimationFrame(() => post({ type: "render", spec, vars, follow }));
     return () => cancelAnimationFrame(handle);
   }, [ready, spec, follow]);
 

@@ -1,5 +1,5 @@
-import { ROOT_KEY, type Spec } from "@/lib/spec/types";
-import { FONTS, fontsUsed } from "@/lib/theme/css";
+import { rootProps, type Spec } from "@/lib/spec/types";
+import { fontPackages } from "@/lib/theme/css";
 import { MARKER, screenFiles } from "./components";
 import { themeStylesheet } from "./theme";
 import { EXPORT_VERSIONS } from "./versions";
@@ -26,14 +26,13 @@ const lines = (...rows: string[]) => `${rows.join("\n")}\n`;
 
 /** A small Vite app that renders the designed screen and runs as is. */
 export function buildProjectFiles(spec: Spec): Record<string, string> {
-  const theme = spec.elements[spec.root || ROOT_KEY]?.props ?? {};
-  const fonts = fontsUsed(theme).map((name) => FONTS[name].package).filter((p): p is NonNullable<typeof p> => p !== null);
+  const theme = rootProps(spec);
   const manifest = {
     name: "keepup-export",
     private: true,
     type: "module",
     scripts: { dev: "vite", build: "tsc --noEmit && vite build", preview: "vite preview" },
-    dependencies: pick(["react", "react-dom", "lucide-react", ...fonts]),
+    dependencies: pick(["react", "react-dom", "lucide-react", ...fontPackages(theme)]),
     devDependencies: pick(TOOLING),
   };
   const components = Object.entries(screenFiles(spec)).map(([name, source]) => [`src/components/${name}`, source]);

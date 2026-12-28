@@ -1,7 +1,7 @@
 /** The homepage demonstration, as a list of moments. No timers here, so it can be tested. */
-export type Word = { text: string; pin: 1 | 2 | null };
+type Word = { text: string; pin: 1 | 2 | null };
 
-export type Frame = {
+type Frame = {
   /** How long to hold this moment. */
   hold: number;
   words: Word[];
