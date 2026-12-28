@@ -34,9 +34,6 @@ await page.getByRole("button", { name: "Code", exact: true }).click();
 await shot("04-code");
 await page.getByRole("button", { name: "Preview", exact: true }).click();
 
-await page.getByRole("button", { name: "mobile" }).click();
-await shot("05-widths");
-
 await page.goto(base);
 await page.getByRole("heading", { name: "Your screens" }).waitFor();
 await shot("01-home");

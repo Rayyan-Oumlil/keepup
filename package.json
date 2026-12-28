@@ -14,6 +14,8 @@
     "eval": "tsx eval/run.ts",
     "bench": "tsx scripts/bench.ts",
     "verify:export": "tsx scripts/verify-export.ts",
+    "screenshots": "tsx scripts/screenshots.ts",
+    "demo:video": "tsx scripts/demo-video.ts",
     "mcp": "tsx scripts/mcp.ts"
   },
   "dependencies": {
