@@ -34,7 +34,8 @@ type Props = {
 export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSettings, onError }: Props) {
   const [importing, setImporting] = useState(false);
   const surprise = () => onCreate(SURPRISES[Math.floor(Math.random() * SURPRISES.length)]);
-  const fine = settings ? (RUNS_ON[settings.provider] ?? "Runs on this computer with your own API key.") : "Choose a model to start.";
+  const local = settings ? (RUNS_ON[settings.provider] ?? "Runs on this computer with your own API key.") : "Choose a model to start.";
+  const fine = isPublicSite() ? "No account needed." : local;
 
   return (
     <div className="home">
@@ -81,7 +82,7 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
       </main>
       <footer className="home-foot">
         <Logo />
-        <span>Screens are saved on this computer.</span>
+        <span>{isPublicSite() ? "Screens are saved in this browser." : "Screens are saved on this computer."}</span>
       </footer>
       {importing && <ImportDialog base={EMPTY_SPEC} onClose={() => setImporting(false)} onImport={(spec) => (setImporting(false), onImport(spec))} />}
     </div>

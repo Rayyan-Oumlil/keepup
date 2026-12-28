@@ -1,5 +1,6 @@
 "use client";
 
+import { isPublicSite } from "@/lib/publicSite";
 import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import { download, postJson } from "./api";
 import { copyCode } from "./copyCode";
@@ -35,9 +36,11 @@ export function ExportMenu({ spec, name, projectId, selected, folder, onDone, on
       <div style={{ display: "grid", gap: 6 }}>
         <button className="btn" disabled={empty} onClick={copy}>{selected ? "Copy selected element" : "Copy React code"}</button>
         <button className="btn" disabled={empty} onClick={zip}>Download project (.zip)</button>
-        <button className="btn" disabled={empty || !folder} title={folder ?? "Set the folder in Settings"} onClick={write}>
-          Write to folder
-        </button>
+        {!isPublicSite() && (
+          <button className="btn" disabled={empty || !folder} title={folder ?? "Set the folder in Settings"} onClick={write}>
+            Write to folder
+          </button>
+        )}
         <button className="btn" onClick={onImport}>Import HTML…</button>
       </div>
     </Menu>
