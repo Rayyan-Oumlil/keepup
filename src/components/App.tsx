@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/server/projects";
 import type { PublicSettings } from "@/lib/server/settings";
 import { isPublicSite } from "@/lib/publicSite";
+import { SIGN_UP_EVENT } from "@/lib/signUpPrompt";
 import { projectNameFrom } from "@/lib/session/projectName";
 import { AuthDialog } from "./account/AuthDialog";
 import { useAccount } from "./account/useAccount";
@@ -117,12 +118,6 @@ export function App({ initialSettings, problem, initialId }: Props) {
     });
   };
   const create = (name: string, start: Start) => {
-    // The hosted site saves to an account, so it asks for one first.
-    if (isPublicSite() && !account) {
-      waiting.current = { name, start };
-      setAuthOpen(true);
-      return;
-    }
     // Pasted markup needs no model.
     if (isPublicSite() || settings || "spec" in start) return begin(name, start);
     waiting.current = { name, start };
@@ -138,12 +133,15 @@ export function App({ initialSettings, problem, initialId }: Props) {
     if (asked) begin(asked.name, asked.start);
   };
 
+  useEffect(() => {
+    const ask = () => setAuthOpen(true);
+    window.addEventListener(SIGN_UP_EVENT, ask);
+    return () => window.removeEventListener(SIGN_UP_EVENT, ask);
+  }, []);
+
   const signedIn = () => {
     setAuthOpen(false);
     setError(null);
-    const asked = waiting.current;
-    waiting.current = null;
-    if (asked) begin(asked.name, asked.start);
   };
   const leave = () =>
     run(async () => {
@@ -196,7 +194,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
           onSignOut={leave}
         />
       )}
-      {authOpen && <AuthDialog onClose={() => ((waiting.current = null), setAuthOpen(false))} onSignedIn={signedIn} />}
+      {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} onSignedIn={signedIn} />}
       {settingsOpen && (
         <SettingsDialog settings={settings} onClose={() => ((waiting.current = null), setSettingsOpen(false))} onSaved={saved} />
       )}

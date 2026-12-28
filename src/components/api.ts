@@ -1,4 +1,6 @@
 /** Calls to the local server. Every failure arrives as an Error with a readable message. */
+import { createBrowserProjects } from "@/lib/browser/projects";
+import { adopt } from "@/lib/cloud/adopt";
 import { supabase } from "@/lib/cloud/client";
 import { createCloudProjects } from "@/lib/cloud/projects";
 import { supabaseRows } from "@/lib/cloud/rows";
@@ -19,10 +21,16 @@ async function read<T>(response: Response): Promise<T> {
 const send = (url: string, method: string, data: unknown) =>
   fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
 
-/** The hosted site keeps each user's projects in their account. */
+/** The hosted site keeps projects in the user's account, or in the browser until there is one. */
 const inCloud = (url: string) => isPublicSite() && url.startsWith("/api/projects");
-const cloud = <T>(method: string, url: string, data?: unknown) =>
-  createCloudProjects(supabaseRows(supabase()))(method, url, data) as Promise<T>;
+
+async function cloud<T>(method: string, url: string, data?: unknown): Promise<T> {
+  const { data: auth } = await supabase().auth.getSession();
+  if (!auth.session) return createBrowserProjects(window.localStorage)(method, url, data) as T;
+  const rows = supabaseRows(supabase());
+  await adopt(window.localStorage, rows);
+  return createCloudProjects(rows)(method, url, data) as Promise<T>;
+}
 
 export const getJson = async <T>(url: string) =>
   inCloud(url) ? cloud<T>("GET", url) : read<T>(await fetch(url, { cache: "no-store" }));

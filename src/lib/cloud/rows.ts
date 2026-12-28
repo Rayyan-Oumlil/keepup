@@ -44,6 +44,11 @@ export function supabaseRows(client: SupabaseClient): ProjectRows {
       }
       return unwrap<{ id: string }[]>(await query.select("id")).length > 0;
     },
+    async adopt({ id, name, theme, history, revision, writer, createdAt, updatedAt }) {
+      await signedIn();
+      const row = { id, name, theme, history, revision, writer, created_at: createdAt, updated_at: updatedAt };
+      unwrap(await table().upsert(row, { onConflict: "id", ignoreDuplicates: true }));
+    },
     async remove(id) {
       await signedIn();
       return unwrap<{ id: string }[]>(await table().delete().eq("id", id).select("id")).length > 0;

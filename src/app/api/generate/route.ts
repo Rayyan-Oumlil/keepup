@@ -2,7 +2,7 @@ import { isPublicSite } from "@/lib/publicSite";
 import { PROVIDERS } from "@/lib/model/providers";
 import { modelFor, replySource } from "@/lib/model/source";
 import { tierFor } from "@/lib/model/tier";
-import { signInNeeded, takeGeneration } from "@/lib/server/account";
+import { takeGeneration } from "@/lib/server/account";
 import { settingsStore } from "@/lib/server/context";
 import { createLimiter } from "@/lib/server/limits";
 import { fail, readJsonBody } from "@/lib/server/requests";
@@ -24,9 +24,6 @@ export async function POST(request: Request) {
   const parsed = generateRequestSchema.safeParse(body.json);
   if (!parsed.success) return fail(400, "Invalid request.");
 
-  const authorization = request.headers.get("authorization");
-  if (isPublicSite() && !authorization?.startsWith("Bearer ")) return signInNeeded();
-
   const settings = await settingsStore().load().catch((error: Error) => error);
   if (settings instanceof Error) return fail(500, settings.message);
   if (!settings) return fail(400, "No model is set up yet. Open Settings.");
@@ -41,7 +38,7 @@ export async function POST(request: Request) {
 
   // Counted last, so a request that could not have been answered costs the user nothing.
   if (isPublicSite()) {
-    const refused = await takeGeneration(authorization!);
+    const refused = await takeGeneration(request);
     if (refused) return refused;
   }
 

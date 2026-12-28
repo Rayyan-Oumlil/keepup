@@ -39,7 +39,7 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
   const [importing, setImporting] = useState(false);
   const surprise = () => onCreate(SURPRISES[Math.floor(Math.random() * SURPRISES.length)]);
   const local = settings ? (RUNS_ON[settings.provider] ?? "Runs on this computer with your own API key.") : "Choose a model to start.";
-  const hosted = account ? `Signed in as ${account.email}.` : "Create a free account to save your screens.";
+  const hosted = account ? `Signed in as ${account.email}.` : "Try it free, no account needed.";
   const fine = isPublicSite() ? hosted : local;
 
   return (

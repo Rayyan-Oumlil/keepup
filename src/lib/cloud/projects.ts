@@ -21,6 +21,8 @@ export type ProjectRows = {
   /** With `guard`, writes only over that revision or over the same window's own write. Says whether it wrote. */
   update(id: string, changes: Changes, guard?: { revision: number; writer?: string }): Promise<boolean>;
   remove(id: string): Promise<boolean>;
+  /** Adds a screen made without an account, keeping its id. Does nothing if it is already there. */
+  adopt(project: Project): Promise<void>;
 };
 
 const RECENT_LIMIT = 60;

@@ -1,26 +1,40 @@
-/** Who is asking on the hosted site, and whether they may still generate today. */
+/** Whether whoever is asking on the hosted site may still generate today. */
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { fail } from "./requests";
 
 const REFUSALS: Record<string, [number, string]> = {
-  signed_out: [401, "Sign in to create screens."],
+  signed_out: [401, "Sign in again to keep going."],
+  guest_limit: [401, "Create a free account to keep going. Your screen comes with you."],
+  guests_full: [401, "Create a free account to keep going."],
   user_limit: [429, "You have used today's screens. Come back tomorrow."],
   site_limit: [429, "Keepup has reached today's limit. Come back tomorrow."],
 };
 
-export const signInNeeded = () => fail(...REFUSALS.signed_out);
-
-/** Counts one generation in the database, which checks the token and holds the limits. */
-export async function takeGeneration(authorization: string): Promise<Response | null> {
-  const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    global: { headers: { Authorization: authorization } },
+const database = (authorization?: string) =>
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    global: { headers: authorization ? { Authorization: authorization } : {} },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data, error, status } = await client.rpc("take_generation");
-  if (status === 401 || status === 403) return signInNeeded();
+
+/** The visitor's address, scrambled. Vercel sets this header itself, so a visitor cannot choose it. */
+const visitorOf = (request: Request) =>
+  createHash("sha256")
+    .update(`${process.env.KEEPUP_GUEST_SECRET}:${request.headers.get("x-real-ip") ?? "unknown"}`)
+    .digest("hex");
+
+/** Counts one generation in the database, which holds the limits for accounts and for guests. */
+export async function takeGeneration(request: Request): Promise<Response | null> {
+  const authorization = request.headers.get("authorization");
+  const { data, error, status } = authorization?.startsWith("Bearer ")
+    ? await database(authorization).rpc("take_generation")
+    : await database().rpc("take_guest_generation", { secret: process.env.KEEPUP_GUEST_SECRET, visitor: visitorOf(request) });
+  if (status === 401 || status === 403) return fail(...REFUSALS.signed_out);
   if (error) {
     console.error("Counting a generation failed", error);
     return fail(503, "Your account could not be checked. Try again in a moment.");
   }
-  return data === "ok" ? null : fail(...(REFUSALS[data as string] ?? REFUSALS.signed_out));
+  const refusal = REFUSALS[data as string];
+  if (data !== "ok" && !refusal) console.error("The database refused to count a generation", data);
+  return data === "ok" ? null : fail(...(refusal ?? [503, "Your visit could not be checked. Try again in a moment."]));
 }
