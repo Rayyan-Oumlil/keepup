@@ -1,0 +1,81 @@
+"use client";
+
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import type { ReferenceImage } from "@/lib/session/request";
+import type { DraftEvent } from "@/lib/voice/draft";
+import { PictureButton, PictureList } from "../Pictures";
+import { MicIcon } from "../ui/icons";
+import { useAttachments } from "../useAttachments";
+import { useSpeech } from "../useSpeech";
+
+type Props = {
+  busy: boolean;
+  onCreate: (text: string, images?: ReferenceImage[]) => void;
+  onError: (message: string) => void;
+};
+
+export function PromptBox({ busy, onCreate, onError }: Props) {
+  const [text, setText] = useState("");
+  const { images, attach, paste, remove, clear } = useAttachments(onError);
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  const create = (spoken?: string) => {
+    const request = (spoken ?? text).trim() || (images.length ? "Build the screen in this picture" : "");
+    if (!request) return field.current?.focus();
+    onCreate(request, images.length ? images : undefined);
+    clear();
+  };
+
+  const speech = useSpeech((event: DraftEvent) => {
+    if (event.type === "final") create(event.text);
+  }, onError);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    create();
+  };
+  const enter = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    create();
+  };
+
+  return (
+    <div className="prompt">
+      <form onSubmit={submit}>
+        <textarea
+          id="ask"
+          ref={field}
+          aria-label="Describe the screen you want"
+          rows={2}
+          maxLength={4000}
+          value={speech.listening ? speech.transcript : text}
+          readOnly={speech.listening}
+          placeholder={speech.listening ? "Listening…" : "Describe the screen you want"}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={enter}
+          onPaste={paste}
+        />
+        <PictureList images={images} onRemove={remove} />
+        <div className="prompt-row">
+          <PictureButton onFiles={attach} />
+          <span className="status" role="status">{speech.listening ? "Listening…" : ""}</span>
+          <span className="prompt-end">
+            <button
+              type="button"
+              className="mic"
+              aria-label="Say it out loud"
+              aria-pressed={speech.listening}
+              disabled={!speech.supported}
+              title={speech.supported ? "Your browser may send audio to its speech service." : "This browser has no speech recognition"}
+              onClick={speech.toggle}
+            >
+              <MicIcon />
+            </button>
+            <button type="submit" className="btn btn-solid" disabled={busy}>{busy ? "Opening…" : "Create"}</button>
+          </span>
+        </div>
+      </form>
+    </div>
+  );
+}

@@ -1,0 +1,110 @@
+.studio { height: 100vh; height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
+.bar { position: relative; z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--base) 90%, transparent); backdrop-filter: blur(14px); }
+.bar .spacer { flex: 1; }
+.bar-end { display: flex; gap: 8px; margin-left: auto; }
+.bar .bar-narrow, .menu-panel .bar-narrow { display: none; }
+.project { display: flex; flex-direction: column; min-width: 0; padding: 0 4px; }
+.project button { border: 0; background: none; color: var(--ink); padding: 0; font-weight: 500; text-align: left; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project button:hover { color: var(--accent); }
+.project small { font-size: 12px; color: var(--muted); }
+.project small[data-bad="true"] { color: var(--bad); }
+
+.studio-body { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 12px 14px; }
+.rail { flex: none; width: var(--rail, 208px); display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.rail h2 { display: flex; justify-content: space-between; margin: 0; padding: 0 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.takes { list-style: none; margin: 0; padding: 2px; overflow: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+.take { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--ink); text-align: left; }
+.take:hover { background: var(--glass); }
+.take[aria-pressed="true"] { border-color: var(--accent); background: var(--panel); }
+.take-art { flex: none; width: 40px; height: 32px; box-sizing: border-box; padding: 0 6px; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.take-blank { border: 1px dashed var(--line); }
+.take-art i { display: block; height: 3px; border-radius: 2px; }
+.take-label { min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-body[data-history="hidden"] .rail { display: none; }
+
+/* Edges that can be dragged. Only the grip in the middle is drawn until they are used. */
+.splitter { flex: none; width: 14px; display: grid; place-items: center; cursor: col-resize; touch-action: none; user-select: none; }
+.splitter::after { content: ""; width: 3px; height: 44px; border-radius: 3px; background: var(--line); transition: background 0.15s, height 0.15s; }
+.splitter:hover::after, .splitter:active::after, .splitter:focus-visible::after { height: 96px; background: var(--accent); }
+.splitter-rail, .splitter-screen { position: absolute; top: 0; bottom: 0; }
+/* In the gap to the left of the stage, so it belongs to the main region. */
+.splitter-rail { left: -14px; }
+body[data-resizing] iframe { pointer-events: none; }
+.screen-size { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; z-index: 5; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+.stats { margin: 0; padding: 10px 4px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; color: var(--muted); }
+.stats:empty { display: none; }
+.stats dd { margin: 0; text-align: right; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.stage { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.canvas { position: relative; flex: 1; min-height: 0; }
+.frame { position: absolute; top: 0; border: 0; background: #fff; border-radius: 10px; transform-origin: 0 0; box-shadow: 0 0 0 1px var(--line), 0 10px 24px rgb(0 0 0 / 0.45); }
+.frame[data-empty="true"] { opacity: 0; }
+.empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; pointer-events: none; border: 1px dashed var(--line); border-radius: 10px; }
+.empty h2 { font-size: clamp(22px, 2.6vw, 34px); }
+.empty p { margin: 0; color: var(--muted); max-width: 420px; line-height: 1.6; }
+.empty .bones { width: min(460px, 90%); display: grid; gap: 12px; }
+.empty .bones i { display: block; height: 18px; border-radius: 8px; background: var(--panel); animation: breathe 1.2s ease-in-out infinite; }
+
+.code { position: absolute; inset: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: #0b0b0a; overflow: hidden; }
+.code-head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.code-head span { margin-right: auto; font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 12px; color: var(--muted); }
+.code pre { margin: 0; flex: 1; overflow: auto; padding: 18px; color: #e4e4dc; font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 12.5px; line-height: 1.7; }
+
+.checks { position: absolute; right: 8px; top: 8px; z-index: 10; width: min(320px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow: auto; box-sizing: border-box; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 24px 60px rgb(0 0 0 / 0.6); display: grid; gap: 8px; }
+.checks h2 { margin: 0; font-size: 14px; }
+.checks p { margin: 0; }
+.checks .issue { display: block; width: 100%; text-align: left; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--base); color: var(--ink); line-height: 1.45; }
+
+.dock { position: relative; z-index: 2; width: 100%; max-width: 760px; box-sizing: border-box; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 9px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 12px 32px rgb(0 0 0 / 0.4); }
+.dock-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.dock-top [role="status"] { margin-right: auto; padding-left: 6px; font-size: 12.5px; color: var(--muted); }
+.dock-top [role="status"]:empty { display: none; }
+.dock-top [role="status"] .wave { margin-right: 8px; height: 16px; vertical-align: middle; scale: 0.8; }
+.dock-top [data-kind="error"] { color: var(--bad); }
+.dock-top .btn { min-height: 34px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+.dock-input { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--base); }
+.dock-input:focus-within { box-shadow: 0 0 0 3px var(--focus); }
+.dock-input input[type="text"] { flex: 1 1 260px; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; padding: 0 10px; }
+.dock-input .btn { border-radius: 11px; min-height: 40px; }
+.dock-input .mic { width: 40px; height: 40px; border-radius: 11px; }
+.queue { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.queue li { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 4px 0 10px; border-radius: 10px; border: 1px dashed var(--line); font-size: 13px; }
+.queue-when { color: var(--muted); font-size: 12px; }
+.queue-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.queue button:hover { color: var(--ink); }
+.targets { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+/* Several take their own line, so the field and its buttons stay together. */
+.targets:has(.target + .target) { flex: 1 0 100%; }
+.target { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 220px; padding: 0 10px 0 8px; border-radius: 11px; border: 1px solid var(--accent); background: transparent; color: var(--ink); font-size: 13px; }
+.target span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1100px) { .rail { width: var(--rail, 172px); } .bar .logo-name { display: none; } }
+@media (max-width: 800px) {
+  .studio { height: auto; min-height: 100dvh; }
+  /* Two rows: the screen's name and menus, then what acts on the screen. */
+  .bar { gap: 6px; padding: 8px 10px; }
+  .bar .bar-wide { display: none; }
+  .menu-panel .bar-narrow { display: inline-flex; }
+  .bar .btn, .bar > .menu > summary { min-height: 36px; padding: 0 10px; }
+  .bar .btn-square, .bar > .menu > summary.btn-square { width: 36px; padding: 0; }
+  .bar .seg > button { height: 30px; padding: 0 10px; }
+  .project { order: 0; flex: 1 1 90px; }
+  .project button { max-width: 100%; }
+  .bar > .logo { order: 0; }
+  .bar > .menu { order: 1; }
+  .bar > .bar-end { order: 2; margin-left: 0; gap: 6px; }
+  .bar .spacer { order: 3; flex: 0 0 100%; height: 0; }
+  .bar > .btn, .bar > .seg { order: 4; }
+  .studio-body { flex: none; flex-direction: column; gap: 0; padding: 8px 10px; }
+  .splitter-rail, .splitter-screen, .screen-size { display: none; }
+  .studio-body[data-history="hidden"] .rail { display: flex; }
+  /* The screen and the dock share the window; history is below, a scroll away. */
+  .stage { height: calc(100dvh - 118px); min-height: 520px; }
+  .rail { order: 2; width: auto; padding-bottom: 8px; }
+  .takes { max-height: 260px; }
+  .dock-top .btn { min-height: 32px; padding: 0 10px; }
+  .dock-input input[type="text"] { flex-basis: 100%; }
+  .dock-input .btn-solid { margin-left: auto; }
+}

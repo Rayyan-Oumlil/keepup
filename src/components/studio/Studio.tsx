@@ -1,0 +1,223 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { canRedo, canUndo, currentSpec } from "@/lib/history/tree";
+import type { Project } from "@/lib/server/projects";
+import type { PublicSettings } from "@/lib/server/settings";
+import { pinsOf } from "@/lib/session/controller";
+import type { ReferenceImage } from "@/lib/session/request";
+import { isEmptySpec, type Spec } from "@/lib/spec/types";
+import type { DraftEvent } from "@/lib/voice/draft";
+import { ExportMenu } from "../ExportMenu";
+import { ImportDialog } from "../ImportDialog";
+import { modelLabel } from "../modelLabel";
+import { Preview, type Report, type Viewport } from "../Preview";
+import { StyleMenu } from "../StyleMenu";
+import { Splitter } from "../ui/Splitter";
+import { usePaneSize } from "../usePaneSize";
+import { RAIL, railWidth } from "@/lib/studio/sizes";
+import { useAutosave } from "../useAutosave";
+import { useSession } from "../useSession";
+import { useSpeech } from "../useSpeech";
+import { ChecksPanel } from "./ChecksPanel";
+import { chipsFor } from "./chips";
+import { CodeView } from "./CodeView";
+import { describeElement } from "./describe";
+import { Dock } from "./Dock";
+import { EmptyState } from "./EmptyState";
+import { HistoryRail } from "./HistoryRail";
+import { TopBar, type Tab } from "./TopBar";
+import { useStudioKeys } from "./useStudioKeys";
+
+/** What a new screen starts from: a sentence, or markup the user pasted. */
+export type Start = { text: string; images?: ReferenceImage[] } | { spec: Spec };
+
+type Message = { kind: "info" | "error"; text: string };
+type Props = {
+  project: Project;
+  settings: PublicSettings | null;
+  start?: Start;
+  onHome: () => void;
+  onRename: (name: string) => void;
+  onDelete: () => void;
+  onOpenSettings: () => void;
+};
+
+/** The space left of the history, matching `.studio-body` in the styles. */
+const RAIL_PADDING = 14;
+
+const CONFLICT: Message = { kind: "error", text: "This project was changed in another window. Reload to get the latest version; edits made here are not being saved." };
+
+export function Studio({ project, settings, start, onHome, onRename, onDelete, onOpenSettings }: Props) {
+  const { session, state } = useSession(project.history);
+  const saveState = useAutosave(project, session);
+  const [viewport, setViewport] = useState<Viewport>("desktop");
+  const [tab, setTab] = useState<Tab>("preview");
+  const [custom, setCustom] = usePaneSize("screen");
+  const [chosenRail, setRail] = usePaneSize("history");
+  const rail = chosenRail === null ? null : railWidth(chosenRail);
+  const body = useRef<HTMLDivElement>(null);
+  const [trying, setTrying] = useState(false);
+  const [pinMode, setPinMode] = useState(false);
+  const [message, setMessage] = useState<Message | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [checkRun, setCheckRun] = useState(0);
+  const [checking, setChecking] = useState(false);
+  const [report, setReport] = useState<Report | null>(null);
+  const started = useRef(false);
+  const committed = currentSpec(state.history);
+  const spec = state.preview ?? committed;
+  const pins = pinsOf(state).filter((key) => spec.elements[key]);
+
+  const submit = useCallback(
+    (text: string, images?: ReferenceImage[]) => {
+      setMessage(null);
+      setReport(null);
+      void session.submit(text, images);
+    },
+    [session],
+  );
+  const onError = useCallback((text: string) => setMessage({ kind: "error", text }), []);
+  const onDone = useCallback((text: string) => setMessage({ kind: "info", text }), []);
+  const onSpeech = useCallback(
+    (event: DraftEvent) => {
+      setMessage(null);
+      session.speech(event);
+    },
+    [session],
+  );
+  const speech = useSpeech(onSpeech, onError);
+  const onEscape = useCallback(() => (setTrying(false), setPinMode(false)), []);
+  const onKey = useStudioKeys(session, onEscape);
+
+  // A phone has no room for a desktop-width preview.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 800px)").matches) setViewport("mobile");
+  }, []);
+
+  // Runs what the home page asked for, once. Deferred so a repeated effect cannot run it twice.
+  useEffect(() => {
+    if (!start || started.current) return;
+    const timer = setTimeout(() => {
+      started.current = true;
+      if ("spec" in start) session.apply(start.spec, "Imported HTML");
+      else submit(start.text, start.images);
+    });
+    return () => clearTimeout(timer);
+  }, [start, session, submit]);
+
+  const runCheck = () => {
+    session.select(null);
+    setTab("preview");
+    setReport(null);
+    setChecking(true);
+    setCheckRun((n) => n + 1);
+  };
+  const fix = () => {
+    if (!report) return;
+    session.select(null);
+    const problems = report.issues.map((i) => i.help).join("; ");
+    submit(`Fix these problems across the page without changing its content or look otherwise (checked at ${report.width}px wide): ${problems}`);
+  };
+
+  const notice = saveState === "conflict" ? CONFLICT : (message ?? state.notice);
+  const retry = !message && state.notice?.kind === "error" && !state.working ? state.retry : null;
+
+  return (
+    <div className="studio">
+      <TopBar
+        name={project.name}
+        saveState={saveState}
+        onHome={onHome}
+        onRename={onRename}
+        onDelete={onDelete}
+        canUndo={canUndo(state.history)}
+        canRedo={canRedo(state.history)}
+        onUndo={() => session.undo()}
+        onRedo={() => session.redo()}
+        viewport={custom === null ? viewport : null}
+        onViewport={(next) => (setViewport(next), setCustom(null))}
+        tab={tab}
+        onTab={setTab}
+        trying={trying}
+        onTry={() => (setTrying(!trying), setTab("preview"), session.select(null))}
+        canCheck={!isEmptySpec(committed) && !state.working}
+        onCheck={runCheck}
+        model={modelLabel(settings)}
+        onOpenSettings={onOpenSettings}
+      >
+        <StyleMenu spec={committed} onApply={session.apply} />
+        <ExportMenu
+          spec={committed}
+          name={project.name}
+          projectId={project.id}
+          selected={state.selected}
+          folder={settings?.exportDir}
+          onDone={onDone}
+          onError={onError}
+          onImport={() => setImporting(true)}
+        />
+      </TopBar>
+      <div ref={body} className="studio-body" data-history={rail === 0 ? "hidden" : "shown"} style={rail ? ({ "--rail": `${rail}px` } as CSSProperties) : undefined}>
+        <HistoryRail history={state.history} lastTurn={state.lastTurn} onGoto={(id) => (setReport(null), session.goto(id))} />
+        <main className="stage">
+          <h1 className="sr-only">{project.name}</h1>
+          <Splitter
+            label="History width"
+            value={rail ?? RAIL.normal}
+            className="splitter-rail"
+            onDrag={(clientX) => setRail(railWidth(clientX - (body.current?.getBoundingClientRect().left ?? 0) - RAIL_PADDING))}
+            onStep={(pixels) => setRail(railWidth(rail === 0 && pixels > 0 ? RAIL.min : (rail ?? RAIL.normal) + pixels))}
+            onReset={() => setRail(null)}
+          />
+          <div className="canvas">
+            <Preview
+              spec={spec}
+              viewport={viewport}
+              custom={custom}
+              onWidth={setCustom}
+              selected={state.selected}
+              pins={pins}
+              interactive={trying}
+              draft={state.drafting}
+              working={state.working}
+              follow={state.working && !isEmptySpec(committed)}
+              checkRun={checkRun}
+              onSelect={(key, add) => session.select(key, add || pinMode || speech.listening)}
+              onHover={session.hover}
+              onKey={onKey}
+              onReport={(next) => (setChecking(false), setReport(next))}
+              empty={<EmptyState working={state.working} />}
+              covered={tab === "code"}
+            />
+            {tab === "code" && <CodeView spec={spec} selected={state.selected} onDone={onDone} onError={onError} />}
+            {(checking || report) && (
+              <ChecksPanel report={report} onPick={(key) => session.select(key)} onFix={fix} onDismiss={() => setReport(null)} />
+            )}
+          </div>
+          <Dock
+            notice={notice}
+            onRetry={retry ? () => submit(retry.text, retry.images) : null}
+            chips={state.working || speech.listening ? [] : chipsFor({ spec: committed, picked: pins, submit, apply: session.apply })}
+            targets={pins.map((key) => ({ key, label: describeElement(spec, key) ?? key }))}
+            onUnpin={(key) => session.select(key, true)}
+            pinMode={isEmptySpec(spec) || state.working ? null : pinMode}
+            empty={isEmptySpec(spec)}
+            onPinMode={() => setPinMode(!pinMode)}
+            working={state.working}
+            onStop={session.stop}
+            queued={state.queued}
+            onUnqueue={session.unqueue}
+            returned={state.returned}
+            onSubmit={submit}
+            speech={speech}
+            onError={onError}
+          />
+        </main>
+      </div>
+      {importing && (
+        <ImportDialog base={committed} onClose={() => setImporting(false)} onImport={(next) => (session.apply(next, "Imported HTML"), setImporting(false))} />
+      )}
+    </div>
+  );
+}
