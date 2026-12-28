@@ -30,7 +30,7 @@
 .picture { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--base); color: var(--ink); }
 .picture img { height: 30px; border-radius: 8px; }
 
-/* Example screens floating beside the headline, when there is room. */
+/* Example screens floating beside the headline. */
 .float { position: absolute; width: clamp(150px, calc(50vw - 455px), 216px); padding: 9px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); text-align: left; box-shadow: 0 30px 70px rgb(0 0 0 / 0.45); animation: bob 7s ease-in-out infinite; }
 .float b { display: block; padding: 10px 4px 1px; font-size: 13px; font-weight: 500; }
 .float small { display: block; padding: 0 4px 3px; font-size: 12px; color: var(--muted); }
@@ -38,7 +38,13 @@
 .float-2 { left: 48px; bottom: 24px; rotate: 5deg; animation-delay: -2s; }
 .float-3 { right: 24px; top: 20px; rotate: 6deg; animation-delay: -3.5s; }
 .float-4 { right: 48px; bottom: 30px; rotate: -5deg; animation-delay: -5s; }
-@media (max-width: 1239px) { .float { display: none; } }
+/* No room beside the headline: the same screens sit in a row under it. */
+@media (max-width: 1239px) {
+  .hero { display: grid; grid-template-columns: repeat(4, minmax(0, 200px)); justify-content: center; justify-items: center; }
+  .hero > :not(.float) { grid-column: 1 / -1; }
+  .float { position: static; order: 1; width: 100%; box-sizing: border-box; align-self: start; margin-top: 16px; }
+}
+@media (max-width: 700px) { .hero { grid-template-columns: repeat(2, minmax(0, 200px)); } }
 
 /* Miniature screens, drawn in cqw so one drawing fits any card. */
 .mini { display: block; container-type: inline-size; aspect-ratio: 4 / 3; width: 100%; border-radius: 12px; overflow: hidden; text-align: left; }
