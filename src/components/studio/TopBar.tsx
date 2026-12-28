@@ -1,5 +1,6 @@
 "use client";
 
+import { isPublicSite } from "@/lib/publicSite";
 import { useState, type ReactNode } from "react";
 import type { SaveState } from "@/lib/session/autosave";
 import type { Viewport } from "../Preview";
@@ -56,7 +57,7 @@ export function TopBar(props: Props) {
       <Menu label={<MoreIcon />} name="Screen options" square>
         <button type="button" className="btn" onClick={() => setDialog("rename")}>Rename</button>
         <button type="button" className="btn" onClick={() => setDialog("delete")}>Delete</button>
-        <button type="button" className="btn bar-narrow" onClick={props.onOpenSettings}>Settings</button>
+        {!isPublicSite() && <button type="button" className="btn bar-narrow" onClick={props.onOpenSettings}>Settings</button>}
       </Menu>
       <span className="spacer" />
       <div className="seg bar-wide" role="group" aria-label="Preview width">
@@ -76,7 +77,7 @@ export function TopBar(props: Props) {
       <button type="button" className="btn" disabled={!props.canCheck} onClick={props.onCheck}>Check</button>
       <div className="bar-end">
         {props.children}
-        <button type="button" className="btn bar-wide" data-testid="model" title="Settings" onClick={props.onOpenSettings}>{props.model}</button>
+        {!isPublicSite() && <button type="button" className="btn bar-wide" data-testid="model" title="Settings" onClick={props.onOpenSettings}>{props.model}</button>}
       </div>
       {dialog === "rename" && <RenameDialog name={props.name} onRename={props.onRename} onClose={() => setDialog(null)} />}
       {dialog === "delete" && <DeleteDialog name={props.name} onDelete={props.onDelete} onClose={() => setDialog(null)} />}

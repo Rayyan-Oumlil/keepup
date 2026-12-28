@@ -2,9 +2,10 @@ import { randomUUID } from "node:crypto";
 import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { createHistory, currentSpec, type History } from "@/lib/history/tree";
+import { drawingOf } from "@/lib/history/drawing";
+import { createHistory, type History } from "@/lib/history/tree";
 import { historySchema } from "@/lib/spec/schema";
-import { isEmptySpec, type Spec } from "@/lib/spec/types";
+import type { Spec } from "@/lib/spec/types";
 import { THEMES } from "@/lib/theme/themes";
 import { readIfPresent, withFileLock, writeAtomic } from "./files";
 
@@ -46,13 +47,6 @@ type ProjectUpdate = z.infer<typeof projectUpdateSchema>;
 export type ProjectSummary = Pick<Project, "id" | "name" | "updatedAt">;
 /** Enough to show a project as a picture. */
 export type RecentProject = ProjectSummary & { spec: Spec; steps: number };
-
-/** What is on screen, or if that was undone to blank, the latest step that had something. */
-function drawingOf(history: History): Spec | null {
-  const current = currentSpec(history);
-  if (!isEmptySpec(current)) return current;
-  return history.nodes.findLast((node) => !isEmptySpec(node.spec))?.spec ?? null;
-}
 
 export function createProjectStore(root: string) {
   const folder = join(root, "projects");

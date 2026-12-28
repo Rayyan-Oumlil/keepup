@@ -1,5 +1,6 @@
 "use client";
 
+import { isPublicSite } from "@/lib/publicSite";
 import { useState } from "react";
 import type { PublicSettings } from "@/lib/server/settings";
 import type { ReferenceImage } from "@/lib/session/request";
@@ -41,7 +42,9 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
         <Logo />
         <span className="spacer" />
         <a className="home-link" href="#how">How it works</a>
-        <button type="button" className="btn" data-testid="model" onClick={onOpenSettings} title="Settings">{modelLabel(settings)}</button>
+        {!isPublicSite() && (
+          <button type="button" className="btn" data-testid="model" onClick={onOpenSettings} title="Settings">{modelLabel(settings)}</button>
+        )}
       </header>
       <main>
         <section className="hero">

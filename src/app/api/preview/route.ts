@@ -34,7 +34,8 @@ ${script("/preview-runtime.js")}
 
 export function GET(request: Request) {
   const nonce = randomBytes(16).toString("base64");
-  const origin = `http://${request.headers.get("host")}`;
+  // A hosted proxy ends TLS, so the scheme the visitor used is in its header.
+  const origin = `${request.headers.get("x-forwarded-proto") ?? "http"}://${request.headers.get("host")}`;
   // Model-written markup is rendered here, so nothing in it may run or reach out.
   const policy = [
     "default-src 'none'",

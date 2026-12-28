@@ -1,3 +1,4 @@
+import { isPublicSite } from "@/lib/publicSite";
 import { PROVIDERS } from "@/lib/model/providers";
 import { modelFor, replySource } from "@/lib/model/source";
 import { tierFor } from "@/lib/model/tier";
@@ -7,6 +8,8 @@ import { fail, readJsonBody } from "@/lib/server/requests";
 import { generateRequestSchema, MAX_BODY_BYTES } from "@/lib/session/request";
 
 export const runtime = "nodejs";
+/** A long screen can take minutes to stream. */
+export const maxDuration = 300;
 
 /** A guard against a runaway loop spending the key, not an access control. */
 const limiter = createLimiter({
@@ -24,7 +27,7 @@ export async function POST(request: Request) {
   if (settings instanceof Error) return fail(500, settings.message);
   if (!settings) return fail(400, "No model is set up yet. Open Settings.");
   if (PROVIDERS[settings.provider].needsKey && !settings.apiKey) {
-    return fail(400, "No API key is saved for this provider. Open Settings.");
+    return fail(400, isPublicSite() ? "This site is not connected to a model yet." : "No API key is saved for this provider. Open Settings.");
   }
 
   if (settings.provider !== "demo") {
