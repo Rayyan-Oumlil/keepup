@@ -2,6 +2,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { APICallError, streamText, type ModelMessage } from "ai";
+import { isPublicSite } from "@/lib/publicSite";
 import type { Settings } from "@/lib/server/settings";
 import type { GenerateRequest } from "@/lib/session/request";
 import { cleanReply, failureChunk } from "@/lib/session/wire";
@@ -40,8 +41,11 @@ function userMessage(request: GenerateRequest): ModelMessage {
   return { role: "user", content: [...images, text] };
 }
 
-/** Why a call failed, in words the user can act on. The provider's own body is never shown. */
-export function explain(error: unknown): string {
+const TO_VISITOR = "Keepup could not draw this. Try again in a moment.";
+
+/** Why a call failed, in words the reader can act on. The provider's own body is never shown. */
+export function explain(error: unknown, visitor = isPublicSite()): string {
+  if (visitor) return (error instanceof ClaudeCodeError && error.visitor) || TO_VISITOR;
   if (error instanceof ClaudeCodeError) return error.message;
   const status = APICallError.isInstance(error) ? error.statusCode : undefined;
   if (status === 401 || status === 403) return "The provider rejected the API key. Check it in Settings.";

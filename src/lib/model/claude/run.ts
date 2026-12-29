@@ -3,6 +3,7 @@ import { createInterface } from "node:readline";
 import { canSkipThinking } from "@/lib/model/reasoning";
 import { claudeEnv } from "./env";
 import { ClaudeCodeError } from "./error";
+import { explainResult } from "./explain";
 import type { Launch, Pool } from "./pool";
 
 export type ContentBlock =
@@ -46,19 +47,8 @@ export function launchFor({ command, model, system, maxOutput }: Omit<ClaudeRequ
   return { command, args, env: claudeEnv({ CLAUDE_CODE_MAX_OUTPUT_TOKENS: String(maxOutput), ...thinking }) };
 }
 
-const at = (seconds?: number) =>
-  seconds ? ` It opens again at ${new Date(seconds * 1000).toLocaleString()}.` : " Try again later.";
-
-function explainResult(text: string, limitedUntil: number | null): string {
-  if (limitedUntil !== null || /hit your limit|usage limit|rate limit/i.test(text)) {
-    return `Your Claude plan limit is reached. Wait before trying again.${at(limitedUntil || undefined)}`;
-  }
-  if (/not logged in|\/login|authentication|oauth/i.test(text)) {
-    return "Claude Code is not signed in. Open Claude Code, sign in with your plan, then try again.";
-  }
-  if (/model/i.test(text)) return "Claude Code cannot use this model on your plan. Pick another in Settings.";
-  return "Claude Code could not complete the request. See the server log.";
-}
+const CUT = "The reply hit the length limit and was cut off.";
+const DECLINED = "The model declined this request.";
 
 export async function* runClaude(pool: Pool, request: ClaudeRequest): AsyncGenerator<string> {
   const spec = launchFor(request);
@@ -103,10 +93,10 @@ export async function* runClaude(pool: Pool, request: ClaudeRequest): AsyncGener
       finished = true;
       if (event.is_error || event.subtype !== "success") {
         console.error("claude code failed", event.subtype, event.result);
-        throw new ClaudeCodeError(explainResult(event.result ?? "", limitedUntil));
+        throw explainResult(event.result ?? "", limitedUntil);
       }
-      if (event.stop_reason === "max_tokens") throw new ClaudeCodeError("The reply hit the length limit and was cut off.");
-      if (event.stop_reason === "refusal") throw new ClaudeCodeError("The model declined this request.");
+      if (event.stop_reason === "max_tokens") throw new ClaudeCodeError(CUT, CUT);
+      if (event.stop_reason === "refusal") throw new ClaudeCodeError(DECLINED, DECLINED);
       return;
     }
 
