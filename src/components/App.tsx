@@ -7,6 +7,8 @@ import { isPublicSite } from "@/lib/publicSite";
 import { SIGN_UP_EVENT } from "@/lib/signUpPrompt";
 import { projectNameFrom } from "@/lib/session/projectName";
 import { AuthDialog } from "./account/AuthDialog";
+import { linkProblem } from "./account/linkProblem";
+import { PasswordDialog } from "./account/PasswordDialog";
 import { useAccount } from "./account/useAccount";
 import { deleteJson, getJson, postJson, putJson } from "./api";
 import { Home } from "./home/Home";
@@ -100,7 +102,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
   const creating = useRef(false);
   const { open, loading, show, visit, rename } = useRoute(initialId, setError);
   const run = useCallback((task: () => Promise<void>) => void task().catch((e: Error) => setError(e.message)), []);
-  const { account, signOut } = useAccount();
+  const { account, signOut, recovering, recovered } = useAccount();
   const [authOpen, setAuthOpen] = useState(false);
 
   const begin = (name: string, start: Start) => {
@@ -137,6 +139,14 @@ export function App({ initialSettings, problem, initialId }: Props) {
     const ask = () => setAuthOpen(true);
     window.addEventListener(SIGN_UP_EVENT, ask);
     return () => window.removeEventListener(SIGN_UP_EVENT, ask);
+  }, []);
+
+  // An email link that expired or was already used comes back with the reason in the address.
+  useEffect(() => {
+    const reason = linkProblem(window.location.hash);
+    if (!reason) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    setError(reason);
   }, []);
 
   const signedIn = () => {
@@ -195,6 +205,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
         />
       )}
       {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} onSignedIn={signedIn} />}
+      {recovering && <PasswordDialog onClose={recovered} onSaved={recovered} />}
       {settingsOpen && (
         <SettingsDialog settings={settings} onClose={() => ((waiting.current = null), setSettingsOpen(false))} onSaved={saved} />
       )}

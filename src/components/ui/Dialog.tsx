@@ -11,6 +11,8 @@ export function Dialog({ title, onClose, children }: Props) {
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog?.open) dialog?.showModal();
+    // The browser starts on the first control, which is Close: start on the first one of the content instead.
+    dialog?.querySelector<HTMLElement>(".dialog-body :is(input, textarea, select, button)")?.focus();
     return () => dialog?.close();
   }, []);
 
@@ -20,7 +22,7 @@ export function Dialog({ title, onClose, children }: Props) {
         <h2 className="display">{title}</h2>
         <button type="button" className="btn btn-square" onClick={onClose} aria-label="Close"><CloseIcon /></button>
       </div>
-      {children}
+      <div className="dialog-body">{children}</div>
     </dialog>
   );
 }

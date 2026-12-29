@@ -19,7 +19,7 @@ export function RenameDialog({ name, onRename, onClose }: RenameProps) {
       <form onSubmit={submit} className="form">
         <label>
           Project name
-          <input className="field" value={value} maxLength={80} required autoFocus onFocus={(e) => e.target.select()} onChange={(e) => setValue(e.target.value)} />
+          <input className="field" value={value} maxLength={80} required onFocus={(e) => e.target.select()} onChange={(e) => setValue(e.target.value)} />
         </label>
         <div className="form-actions">
           <button type="button" className="btn" onClick={onClose}>Cancel</button>
@@ -38,7 +38,7 @@ export function DeleteDialog({ name, onDelete, onClose }: DeleteProps) {
       <div className="form">
         <p className="hint">“{name}” and its history will be deleted. This cannot be undone.</p>
         <div className="form-actions">
-          <button type="button" className="btn" onClick={onClose} autoFocus>Keep it</button>
+          <button type="button" className="btn" onClick={onClose}>Keep it</button>
           <button type="button" className="btn btn-danger" onClick={() => (onDelete(), onClose())}>Delete</button>
         </div>
       </div>

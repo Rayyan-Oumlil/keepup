@@ -20,6 +20,16 @@ test("Escape closes an open menu and does nothing else", async ({ page }) => {
   await expect(page.locator("summary").filter({ hasText: "Style" })).toBeFocused();
 });
 
+test("a dialog starts on its first field, and a deletion on the safe answer", async ({ page }) => {
+  await page.getByLabel("Screen options").click();
+  await page.getByRole("button", { name: "Rename" }).click();
+  await expect(page.getByLabel("Project name")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Screen options").click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Keep it" })).toBeFocused();
+});
+
 test("a dialog gives the focus back when it closes", async ({ page }) => {
   await page.getByTestId("project-name").click();
   await page.getByRole("dialog", { name: "Rename" }).getByRole("button", { name: "Cancel" }).click();
