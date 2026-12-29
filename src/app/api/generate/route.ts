@@ -3,6 +3,7 @@ import { PROVIDERS } from "@/lib/model/providers";
 import { modelFor, replySource } from "@/lib/model/source";
 import { tierFor } from "@/lib/model/tier";
 import { takeGeneration } from "@/lib/server/account";
+import { forwardGeneration } from "@/lib/server/forward";
 import { settingsStore } from "@/lib/server/context";
 import { createLimiter } from "@/lib/server/limits";
 import { fail, readJsonBody } from "@/lib/server/requests";
@@ -19,6 +20,9 @@ const limiter = createLimiter({
 });
 
 export async function POST(request: Request) {
+  const backend = process.env.KEEPUP_BACKEND_URL;
+  if (backend) return forwardGeneration(request, backend);
+
   const body = await readJsonBody(request, MAX_BODY_BYTES);
   if (body instanceof Response) return body;
   const parsed = generateRequestSchema.safeParse(body.json);

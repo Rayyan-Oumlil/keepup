@@ -17,10 +17,20 @@ const database = (authorization?: string) =>
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-/** The visitor's address, scrambled. Vercel sets this header itself, so a visitor cannot choose it. */
+/**
+ * The address the host saw (Vercel and our proxy set x-real-ip themselves, so a visitor cannot
+ * choose it), or the one the website forwarded, proven by the shared secret.
+ */
+export function visitorAddress(request: Request): string {
+  const secret = process.env.KEEPUP_GUEST_SECRET;
+  const forwarded = Boolean(secret) && request.headers.get("x-keepup-proxy") === secret;
+  return request.headers.get(forwarded ? "x-keepup-visitor" : "x-real-ip") ?? "unknown";
+}
+
+/** The visitor's address, scrambled. */
 const visitorOf = (request: Request) =>
   createHash("sha256")
-    .update(`${process.env.KEEPUP_GUEST_SECRET}:${request.headers.get("x-real-ip") ?? "unknown"}`)
+    .update(`${process.env.KEEPUP_GUEST_SECRET}:${visitorAddress(request)}`)
     .digest("hex");
 
 /** Counts one generation in the database, which holds the limits for accounts and for guests. */
