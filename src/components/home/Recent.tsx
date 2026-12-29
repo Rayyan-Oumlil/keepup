@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { RecentProject } from "@/lib/server/projects";
 import { deleteJson, getJson } from "../api";
 import { settleSaves } from "../useAutosave";
@@ -11,7 +11,7 @@ import { Thumbnail } from "./Thumbnail";
 const SHOWN = 6;
 const when = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
-type Props = { onOpen: (id: string) => void; onError: (message: string) => void };
+type Props = { /** Where the screens are kept, when that is worth saying. */ hint: ReactNode; onOpen: (id: string) => void; onError: (message: string) => void };
 
 function useRecent(onError: (message: string) => void) {
   const [projects, setProjects] = useState<RecentProject[]>([]);
@@ -30,7 +30,7 @@ function useRecent(onError: (message: string) => void) {
   return { projects, reload: load };
 }
 
-export function Recent({ onOpen, onError }: Props) {
+export function Recent({ hint, onOpen, onError }: Props) {
   const { projects, reload } = useRecent(onError);
   const [all, setAll] = useState(false);
   const [deleting, setDeleting] = useState<RecentProject | null>(null);
@@ -42,6 +42,7 @@ export function Recent({ onOpen, onError }: Props) {
   return (
     <section className="section" aria-labelledby="recent-title" style={{ paddingTop: 16, paddingBottom: 64 }}>
       <h2 id="recent-title" className="display">Your screens</h2>
+      {hint && <p className="fine" style={{ margin: 0 }}>{hint}</p>}
       <div className="grid grid-center">
         {(all ? projects : projects.slice(0, SHOWN)).map((project) => (
           <article key={project.id} className="card" data-testid="recent">

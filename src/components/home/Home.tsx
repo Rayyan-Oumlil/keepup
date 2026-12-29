@@ -84,7 +84,12 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
           </p>
         </section>
         <div id="screens">
-          {(!isPublicSite() || account) && <Recent key={account?.id} onOpen={onOpen} onError={onError} />}
+          <Recent
+            key={account?.id}
+            hint={isPublicSite() && !account ? <>Kept in this browser. <button type="button" className="link" onClick={onSignIn}>Create a free account</button> to open them anywhere.</> : null}
+            onOpen={onOpen}
+            onError={onError}
+          />
         </div>
         <Demo />
         <Gallery onPick={onCreate} />
