@@ -24,7 +24,7 @@ export function ExportMenu({ spec, name, projectId, selected, folder, onDone, on
   const copy = run(() => copyCode(spec, selected));
   const zip = run(async () => {
     await download("/api/export", { spec }, "keepup-export.zip");
-    return "Downloaded a Vite project.";
+    return "Downloaded the project. README.md says how to run it.";
   });
   const write = run(async () => {
     const result = await postJson<{ folder: string; files: string[] }>("/api/export/write", { spec, name, projectId });

@@ -38,7 +38,7 @@ function placeholder(listening: boolean, working: boolean, targets: number, empt
   if (working) return "Type the next change, it runs after this one";
   if (targets > 1) return "Use the numbers, or say “these”";
   if (targets === 1) return "What should change about this?";
-  return empty ? "Describe a screen" : "Click a part and say what to change, or ask for more";
+  return empty ? "Describe a screen" : "Click a part and say what to change";
 }
 
 /** What the next request is about, numbered when there are several. */
