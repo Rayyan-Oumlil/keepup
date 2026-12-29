@@ -1,6 +1,8 @@
 # Keepup (working name)
 
-**Describe a screen by typing or talking, watch it draw, click what you want changed, take the React code.** It runs on your computer.
+**Describe a screen by typing or talking, watch it draw, click what you want changed, take the React code.**
+
+Try it at [keepup.rayyanoumlil.com](https://keepup.rayyanoumlil.com), no account needed, or run it on your own computer as described below.
 
 ![One sentence becomes a page, then single parts are changed, restyled and read as code](docs/demo/keepup-demo.gif)
 
@@ -115,7 +117,7 @@ Then ask: "implement the Shop front screen from keepup". The server is read-only
 - On a Claude plan a new screen starts drawing after a couple of seconds and takes up to about 40 seconds to finish. Small changes take one to three seconds. See [docs/RESULTS.md](docs/RESULTS.md).
 - Voice has been tested with a stand-in microphone only. Chrome and Edge send audio to their own speech service.
 - While you speak, each pause sends a draft request to the model.
-- There is no login. The app answers only on 127.0.0.1; do not put it on a network or a host.
+- The version you run yourself has no login. It answers only on 127.0.0.1; do not put it on a network or a host. The hosted site is a separate mode with accounts and daily limits.
 - The preview draws layout and style. It runs no JavaScript from the model, so menus and tabs are static and exported components have no logic.
 
 ## Documentation
