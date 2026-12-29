@@ -5,7 +5,12 @@
  */
 const FAILURE = "\u0000";
 
+/** How many drawings the visitor has left today, this one already counted. */
+export const LEFT_HEADER = "x-keepup-left";
+
 export const failureChunk = (message: string): string => `${FAILURE}${message}`;
+
+export const hasFailure = (chunk: string): boolean => chunk.includes(FAILURE);
 
 /** For text that comes from the model: it cannot forge a failure. */
 export const cleanReply = (text: string): string => text.replaceAll(FAILURE, "");

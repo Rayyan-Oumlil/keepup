@@ -28,6 +28,8 @@ type SessionState = {
   /** The request behind the latest failed turn, to run again. */
   retry: Request | null;
   lastTurn: TurnStats | null;
+  /** Drawings left today on the hosted site, once known. */
+  left: number | null;
   /** Requests typed while a screen was being drawn, run in order afterwards. */
   queued: string[];
   /** Queued requests that will not run, handed back so nothing typed is lost. */
@@ -82,6 +84,7 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
     notice: null,
     retry: null,
     lastTurn: null,
+    left: null,
     queued: [],
     returned: null,
   };
@@ -170,6 +173,7 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
         : result.problems.length
           ? { kind: "info", text: blockedText(result.problems) }
           : null,
+      left: result.left ?? state.left,
       lastTurn: { firstPatchMs: result.firstPatchMs, totalMs: result.totalMs, model: result.model },
     });
     if (running.draft) return;

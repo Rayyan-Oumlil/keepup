@@ -205,6 +205,7 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
             empty={isEmptySpec(spec)}
             onPinMode={() => setPinMode(!pinMode)}
             working={state.working}
+            left={state.left}
             onStop={session.stop}
             queued={state.queued}
             onUnqueue={session.unqueue}

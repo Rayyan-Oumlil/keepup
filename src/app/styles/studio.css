@@ -108,3 +108,4 @@ body[data-resizing] iframe { pointer-events: none; }
   .dock-input input[type="text"] { flex-basis: 100%; }
   .dock-input .btn-solid { margin-left: auto; }
 }
+.dock-left { margin: 0; padding-left: 6px; font-size: 12px; color: var(--muted); }

@@ -2,7 +2,7 @@ import { createDocumentStream } from "@/lib/html/stream";
 import { finalizeSpec } from "@/lib/spec/graph";
 import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import type { GenerateRequest, ReferenceImage } from "./request";
-import { createReplyReader } from "./wire";
+import { createReplyReader, LEFT_HEADER } from "./wire";
 
 export type Fetcher = (body: GenerateRequest, signal: AbortSignal) => Promise<Response>;
 
@@ -16,6 +16,8 @@ export type TurnResult = {
   firstPatchMs: number | null;
   totalMs: number;
   model: string | null;
+  /** Drawings left today on the hosted site, or null when unknown. */
+  left: number | null;
 };
 
 type TurnOptions = {
@@ -43,6 +45,7 @@ async function attempt(options: TurnOptions, started: number, feedback?: string)
   const reply = createReplyReader();
   let error: string | null = null;
   let model: string | null = null;
+  let left: number | null = null;
   let firstPatchMs: number | null = null;
   let replied = false;
 
@@ -57,6 +60,8 @@ async function attempt(options: TurnOptions, started: number, feedback?: string)
     if (!response.ok || !response.body) error = await errorFrom(response);
     else {
       model = response.headers.get("x-keepup-model");
+      const counted = response.headers.get(LEFT_HEADER);
+      left = counted === null ? null : Number(counted);
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       for (;;) {
@@ -89,6 +94,8 @@ async function attempt(options: TurnOptions, started: number, feedback?: string)
     problems,
     error,
     model,
+    // A failed drawing is given back.
+    left: left !== null && reply.failure() !== null ? left + 1 : left,
     aborted: signal.aborted,
     retried: feedback !== undefined,
     firstPatchMs,

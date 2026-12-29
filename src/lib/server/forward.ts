@@ -1,3 +1,5 @@
+import { LEFT_HEADER } from "@/lib/session/wire";
+
 /**
  * The website can leave the model to a second Keepup server (KEEPUP_BACKEND_URL).
  * The visitor's address travels with the request, signed with the shared guest secret,
@@ -16,11 +18,13 @@ export async function forwardGeneration(request: Request, backend: string): Prom
     body: await request.text(),
     signal: request.signal,
   });
+  const left = reply.headers.get(LEFT_HEADER);
   return new Response(reply.body, {
     status: reply.status,
     headers: {
       "content-type": reply.headers.get("content-type") ?? "application/json",
       "cache-control": "no-store",
+      ...(left === null ? {} : { [LEFT_HEADER]: left }),
     },
   });
 }

@@ -22,6 +22,8 @@ type Props = {
   empty: boolean;
   onPinMode: () => void;
   working: boolean;
+  /** Changes left today, once the hosted site has said so. */
+  left: number | null;
   onStop: () => void;
   /** Requests waiting for the current drawing to finish. */
   queued: string[];
@@ -40,6 +42,9 @@ function placeholder(listening: boolean, working: boolean, targets: number, empt
   if (targets === 1) return "What should change about this?";
   return empty ? "Describe a screen" : "Click a part and say what to change";
 }
+
+const leftWords = (left: number) =>
+  left === 0 ? "No changes left today" : left === 1 ? "1 change left today" : `${left} changes left today`;
 
 /** What the next request is about, numbered when there are several. */
 function Targets({ targets, onUnpin }: { targets: Target[]; onUnpin: (key: string) => void }) {
@@ -137,6 +142,7 @@ export function Dock(props: Props) {
         </button>
         <button type="submit" className="btn btn-solid">Send</button>
       </form>
+      {props.left !== null && <p className="dock-left" data-testid="left">{leftWords(props.left)}</p>}
     </div>
   );
 }

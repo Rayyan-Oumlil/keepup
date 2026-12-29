@@ -33,12 +33,17 @@ const visitorOf = (request: Request) =>
     .update(`${process.env.KEEPUP_GUEST_SECRET}:${visitorAddress(request)}`)
     .digest("hex");
 
+/** Who is asking: an account by its token, anyone else by the scrambled address. */
+function asking(request: Request) {
+  const authorization = request.headers.get("authorization");
+  const signedIn = authorization?.startsWith("Bearer ") ? authorization : undefined;
+  return { signedIn: Boolean(signedIn), db: database(signedIn), key: { secret: process.env.KEEPUP_GUEST_SECRET, visitor: visitorOf(request) } };
+}
+
 /** Counts one generation in the database, which holds the limits for accounts and for guests. */
 export async function takeGeneration(request: Request): Promise<Response | null> {
-  const authorization = request.headers.get("authorization");
-  const { data, error, status } = authorization?.startsWith("Bearer ")
-    ? await database(authorization).rpc("take_generation")
-    : await database().rpc("take_guest_generation", { secret: process.env.KEEPUP_GUEST_SECRET, visitor: visitorOf(request) });
+  const { signedIn, db, key } = asking(request);
+  const { data, error, status } = signedIn ? await db.rpc("take_generation") : await db.rpc("take_guest_generation", key);
   if (status === 401 || status === 403) return fail(...REFUSALS.signed_out);
   if (error) {
     console.error("Counting a generation failed", error);
@@ -47,4 +52,19 @@ export async function takeGeneration(request: Request): Promise<Response | null>
   const refusal = REFUSALS[data as string];
   if (data !== "ok" && !refusal) console.error("The database refused to count a generation", data);
   return data === "ok" ? null : fail(...(refusal ?? [503, "Your visit could not be checked. Try again in a moment."]));
+}
+
+/** A drawing that failed is not the visitor's to pay for. */
+export async function giveBackGeneration(request: Request): Promise<void> {
+  const { db, key } = asking(request);
+  const { error } = await db.rpc("give_back_generation", key);
+  if (error) console.error("Giving a generation back failed", error);
+}
+
+/** How many are left today. Null when it cannot be read: the drawing matters more than the number. */
+export async function generationsLeft(request: Request): Promise<number | null> {
+  const { db, key } = asking(request);
+  const { data, error } = await db.rpc("generations_left", key);
+  if (error) console.error("Reading what is left failed", error);
+  return error ? null : (data as number);
 }

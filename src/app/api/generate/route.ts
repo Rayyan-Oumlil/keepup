@@ -2,12 +2,13 @@ import { isPublicSite } from "@/lib/publicSite";
 import { PROVIDERS } from "@/lib/model/providers";
 import { modelFor, replySource } from "@/lib/model/source";
 import { tierFor } from "@/lib/model/tier";
-import { takeGeneration } from "@/lib/server/account";
+import { generationsLeft, giveBackGeneration, takeGeneration } from "@/lib/server/account";
 import { forwardGeneration } from "@/lib/server/forward";
 import { settingsStore } from "@/lib/server/context";
 import { createLimiter } from "@/lib/server/limits";
 import { fail, readJsonBody } from "@/lib/server/requests";
 import { generateRequestSchema, MAX_BODY_BYTES } from "@/lib/session/request";
+import { hasFailure, LEFT_HEADER } from "@/lib/session/wire";
 
 export const runtime = "nodejs";
 /** A long screen can take minutes to stream. */
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
     const refused = await takeGeneration(request);
     if (refused) return refused;
   }
+  const left = isPublicSite() ? await generationsLeft(request) : null;
 
   const abort = new AbortController();
   request.signal.addEventListener("abort", () => abort.abort());
@@ -53,14 +55,17 @@ export async function POST(request: Request) {
   const model = modelFor(settings, parsed.data);
   const started = Date.now();
   let firstChunkMs: number | null = null;
+  let failed = false;
 
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       const { done, value } = await source.next();
       if (done) {
+        if (failed && isPublicSite()) await giveBackGeneration(request);
         console.info(JSON.stringify({ event: "generate", model, tier: tierFor(parsed.data), firstChunkMs, totalMs: Date.now() - started }));
         controller.close();
       } else {
+        failed ||= hasFailure(value);
         firstChunkMs ??= Date.now() - started;
         controller.enqueue(encoder.encode(value));
       }
@@ -72,6 +77,7 @@ export async function POST(request: Request) {
     headers: {
       "content-type": "text/plain; charset=utf-8",
       "cache-control": "no-store",
+      ...(left === null ? {} : { [LEFT_HEADER]: String(left) }),
       "x-keepup-model": model.replace(/[^\x20-\x7e]/g, ""),
     },
   });
