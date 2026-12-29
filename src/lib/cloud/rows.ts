@@ -39,10 +39,14 @@ export function supabaseRows(client: SupabaseClient): ProjectRows {
       await signedIn();
       let query = table().update({ ...changes, updated_at: updatedAt }).eq("id", id);
       if (guard) {
-        const own = guard.writer && UUID.test(guard.writer) ? `,writer.eq.${guard.writer}` : "";
-        query = query.or(`revision.eq.${Math.trunc(guard.revision)}${own}`);
+        const revision = Math.trunc(guard.revision);
+        query =
+          guard.writer && UUID.test(guard.writer)
+            ? query.or(`revision.eq.${revision},writer.eq.${guard.writer}`)
+            : query.eq("revision", revision);
       }
-      return unwrap<{ id: string }[]>(await query.select("id")).length > 0;
+      // PostgREST checks an `or` filter again on the rows it returns, so they must include its columns.
+      return unwrap<{ id: string }[]>(await query.select("id, revision, writer")).length > 0;
     },
     async adopt({ id, name, theme, history, revision, writer, createdAt, updatedAt }) {
       await signedIn();
