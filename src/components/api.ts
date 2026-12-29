@@ -38,8 +38,8 @@ export const postJson = async <T>(url: string, data: unknown) =>
   inCloud(url) ? cloud<T>("POST", url, data) : read<T>(await send(url, "POST", data));
 export const putJson = async <T>(url: string, data: unknown) =>
   inCloud(url) ? cloud<T>("PUT", url, data) : read<T>(await send(url, "PUT", data));
-export const deleteJson = async <T>(url: string) =>
-  inCloud(url) ? cloud<T>("DELETE", url) : read<T>(await fetch(url, { method: "DELETE" }));
+export const deleteJson = async <T>(url: string, data?: unknown) =>
+  inCloud(url) ? cloud<T>("DELETE", url) : read<T>(await (data ? send(url, "DELETE", data) : fetch(url, { method: "DELETE" })));
 
 export async function download(url: string, data: unknown, filename: string) {
   const response = await send(url, "POST", data);

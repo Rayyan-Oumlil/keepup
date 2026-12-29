@@ -7,9 +7,11 @@ import type { PublicSettings } from "@/lib/server/settings";
 import { pinsOf } from "@/lib/session/controller";
 import type { ReferenceImage } from "@/lib/session/request";
 import { pagesOf, pageView, shownPage } from "@/lib/spec/pages";
+import { isPublicSite } from "@/lib/publicSite";
 import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import type { DraftEvent } from "@/lib/voice/draft";
 import { ExportMenu } from "../ExportMenu";
+import { ShareDialog } from "../share/ShareDialog";
 import { ImportDialog } from "../ImportDialog";
 import { modelLabel } from "../modelLabel";
 import { Preview, type Report, type Viewport } from "../Preview";
@@ -67,6 +69,7 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
   const [pinMode, setPinMode] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [importing, setImporting] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [checkRun, setCheckRun] = useState(0);
   const [checking, setChecking] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
@@ -155,6 +158,9 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
         onOpenSettings={onOpenSettings}
       >
         <StyleMenu spec={committed} onApply={session.apply} />
+        {isPublicSite() && (
+          <button type="button" className="btn" disabled={isEmptySpec(committed)} onClick={() => setSharing(true)}>Share</button>
+        )}
         <ExportMenu
           spec={committed}
           name={project.name}
@@ -233,6 +239,7 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
           )}
         </main>
       </div>
+      {sharing && <ShareDialog projectId={project.id} name={project.name} spec={committed} onClose={() => setSharing(false)} />}
       {importing && (
         <ImportDialog base={committed} onClose={() => setImporting(false)} onImport={(next) => (session.apply(next, "Imported HTML"), setImporting(false))} />
       )}

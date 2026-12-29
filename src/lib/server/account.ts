@@ -11,7 +11,7 @@ const REFUSALS: Record<string, [number, string]> = {
   site_limit: [429, "Keepup has reached today's limit. Come back tomorrow."],
 };
 
-const database = (authorization?: string) =>
+export const database = (authorization?: string) =>
   createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     global: { headers: authorization ? { Authorization: authorization } : {} },
     auth: { persistSession: false, autoRefreshToken: false },
@@ -28,7 +28,7 @@ export function visitorAddress(request: Request): string {
 }
 
 /** The visitor's address, scrambled. */
-const visitorOf = (request: Request) =>
+export const visitorOf = (request: Request) =>
   createHash("sha256")
     .update(`${process.env.KEEPUP_GUEST_SECRET}:${visitorAddress(request)}`)
     .digest("hex");

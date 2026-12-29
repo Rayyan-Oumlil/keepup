@@ -2,6 +2,8 @@
 const PUBLIC_ROUTES: readonly [method: string, path: RegExp][] = [
   ["POST", /^\/api\/generate$/],
   ["POST", /^\/api\/export$/],
+  ["POST", /^\/api\/share$/],
+  ["DELETE", /^\/api\/share$/],
   ["GET", /^\/api\/preview$/],
   ["GET", /^\/api\/vendor\/[^/]+$/],
 ];
