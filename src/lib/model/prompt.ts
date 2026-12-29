@@ -59,7 +59,7 @@ Only when more than one page is asked for ("a site with home, menu and contact",
 - Mark each top-level element that belongs to one page with that page's name: <section data-page="Menu" data-section="hero">. Top-level elements without data-page (the navigation and the footer) show on every page.
 - Link pages by name: <a href="#Menu">. The navigation links to every page.
 - Give each page its own content, two or three sections each. Together they are one site with one theme.
-- To add a page to a screen that has none, first name what is there, <kp-edit target="k3" mode="attrs" data-page="Home"></kp-edit> on every top-level element except the navigation and the footer, then append the new page's elements to root and link it from the navigation.
+- To add a page to a screen that has none, first name what is there, <kp-edit target="k3" mode="attrs" data-page="Home"></kp-edit> on every top-level element except the navigation and the footer, then add the new page's elements right before the footer and link it from the navigation.
 - New sections go on the page the person is looking at, so they carry its data-page.
 
 # Changing an existing screen

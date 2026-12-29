@@ -52,23 +52,25 @@ export function ShareDialog({ projectId, name, spec, onClose }: Props) {
 
   return (
     <Dialog title={t("Share this screen")} onClose={onClose}>
-      <p className="hint">{t("Anyone with the link can look at the screen. They cannot change it, and they do not see your history.")}</p>
-      {link ? (
-        <>
-          <div className="share-link">
-            <input className="field" readOnly aria-label={t("Link")} value={link} onFocus={(e) => e.target.select()} />
-            <button type="button" className="btn btn-solid" onClick={copy}>{t("Copy")}</button>
-          </div>
-          <p className="hint">{t("The link keeps showing the version you shared. Update it to show your latest changes.")}</p>
-          <div className="share-actions">
-            <button type="button" className="btn" disabled={busy} onClick={save}>{t("Update the link")}</button>
-            <button type="button" className="btn" disabled={busy} onClick={remove}>{t("Stop sharing")}</button>
-          </div>
-        </>
-      ) : (
-        <button type="button" className="btn btn-solid" disabled={busy} onClick={save}>{busy ? t("Creating…") : t("Create a link")}</button>
-      )}
-      <p role="status" className="versions-note" data-kind={message?.kind}>{message && t(message.text)}</p>
+      <div className="form">
+        <p className="hint">{t("Anyone with the link can look at the screen. They cannot change it, and they do not see your history.")}</p>
+        {link ? (
+          <>
+            <div className="share-link">
+              <input className="field" readOnly aria-label={t("Link")} value={link} onFocus={(e) => e.target.select()} />
+              <button type="button" className="btn btn-solid" onClick={copy}>{t("Copy")}</button>
+            </div>
+            <p className="hint">{t("The link keeps showing the version you shared. Update it to show your latest changes.")}</p>
+            <div className="share-actions">
+              <button type="button" className="btn" disabled={busy} onClick={save}>{t("Update the link")}</button>
+              <button type="button" className="btn" disabled={busy} onClick={remove}>{t("Stop sharing")}</button>
+            </div>
+          </>
+        ) : (
+          <button type="button" className="btn btn-solid" disabled={busy} onClick={save}>{busy ? t("Creating…") : t("Create a link")}</button>
+        )}
+        <p role="status" className="versions-note" data-kind={message?.kind}>{message && t(message.text)}</p>
+      </div>
     </Dialog>
   );
 }

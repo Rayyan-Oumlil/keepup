@@ -53,6 +53,12 @@ describe("several pages in one screen", () => {
     expect(pagesOf(two).map((page) => page.name)).toEqual(["Home", "About"]);
   });
 
+  it("keeps the shared footer under a page added after it", () => {
+    const more = draw('<kp-edit target="root" mode="append"><section data-page="Contact"><h1>Write</h1></section></kp-edit>', site);
+    expect(shown(pageView(more, "contact"))).toEqual(["nav", "section", "footer"]);
+    expect(Object.keys(screenFiles(more)).slice(-3)).toEqual(["Contact.tsx", "Footer.tsx", "Screen.tsx"]);
+  });
+
   it("exports pages that change with the address", () => {
     const files = screenFiles(site);
     expect(Object.keys(files)).toEqual(["Nav.tsx", "Accueil.tsx", "NotreCarte.tsx", "NotreCarte2.tsx", "Footer.tsx", "Screen.tsx"]);

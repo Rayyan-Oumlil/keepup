@@ -21,5 +21,6 @@ export function LanguageButton() {
     document.cookie = `${LANGUAGE_COOKIE}=${other}; path=/; max-age=${YEAR}; samesite=lax`;
     window.location.reload();
   };
-  return <button type="button" className="btn" lang={other} onClick={change}>{other === "fr" ? "Français" : "English"}</button>;
+  const name = other === "fr" ? "Français" : "English";
+  return <button type="button" className="btn" lang={other} aria-label={name} title={name} onClick={change}>{other.toUpperCase()}</button>;
 }

@@ -14,14 +14,14 @@ export const FRENCH: Record<string, string> = {
   "Imported screen": "Écran importé",
   Untitled: "Sans titre",
 
-  // Home
+  // Home. The headline carries an invisible joiner, so it never splits at a hyphen.
   "How it works": "Comment ça marche",
   "Sign in": "Se connecter",
   "Sign out": "Se déconnecter",
   "My screens": "Mes écrans",
   Settings: "Réglages",
-  "Say it.": "Dites-le.",
-  "Watch it build.": "Regardez-le se construire.",
+  "Say it.": "Dites-⁠le.",
+  "Watch it build.": "Regardez-⁠le se construire.",
   "Say it. Watch it build.": "Dites-le. Regardez-le se construire.",
   "Talk or type. The screen draws itself as the reply arrives, then you click any part and say what to change. Take the React code when you are done.":
     "Parlez ou écrivez. L’écran se dessine à mesure que la réponse arrive, puis vous cliquez sur une partie et dites ce qu’il faut changer. Repartez avec le code React.",
