@@ -27,6 +27,8 @@ type TurnOptions = {
   pins?: string[];
   pointer?: string | null;
   recent?: string | null;
+  page?: string | null;
+  variant?: number;
   images?: ReferenceImage[];
   fetcher: Fetcher;
   signal: AbortSignal;
@@ -40,7 +42,7 @@ async function errorFrom(response: Response): Promise<string> {
 }
 
 async function attempt(options: TurnOptions, started: number, feedback?: string): Promise<TurnResult> {
-  const { utterance, spec, scope, pins, pointer, recent, images, fetcher, signal, onSpec, now = () => performance.now() } = options;
+  const { utterance, spec, scope, pins, pointer, recent, page, variant, images, fetcher, signal, onSpec, now = () => performance.now() } = options;
   const document = createDocumentStream(spec, scope, pins);
   const reply = createReplyReader();
   let error: string | null = null;
@@ -56,7 +58,7 @@ async function attempt(options: TurnOptions, started: number, feedback?: string)
   };
 
   try {
-    const response = await fetcher({ utterance, spec, scope, pins, pointer, recent, feedback, images }, signal);
+    const response = await fetcher({ utterance, spec, scope, pins, pointer, recent, page, variant, feedback, images }, signal);
     if (!response.ok || !response.body) error = await errorFrom(response);
     else {
       model = response.headers.get("x-keepup-model");

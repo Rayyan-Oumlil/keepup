@@ -25,7 +25,7 @@ const RUNS_ON: Record<string, string> = {
 type Props = {
   settings: PublicSettings | null;
   busy: boolean;
-  onCreate: (text: string, images?: ReferenceImage[]) => void;
+  onCreate: (text: string, images?: ReferenceImage[], versions?: boolean) => void;
   onImport: (spec: Spec) => void;
   onOpen: (id: string) => void;
   onOpenSettings: () => void;

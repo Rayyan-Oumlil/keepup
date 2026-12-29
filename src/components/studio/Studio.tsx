@@ -6,6 +6,7 @@ import type { Project } from "@/lib/server/projects";
 import type { PublicSettings } from "@/lib/server/settings";
 import { pinsOf } from "@/lib/session/controller";
 import type { ReferenceImage } from "@/lib/session/request";
+import { pagesOf, pageView, shownPage } from "@/lib/spec/pages";
 import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import type { DraftEvent } from "@/lib/voice/draft";
 import { ExportMenu } from "../ExportMenu";
@@ -25,12 +26,16 @@ import { CodeView } from "./CodeView";
 import { describeElement } from "./describe";
 import { Dock } from "./Dock";
 import { EmptyState } from "./EmptyState";
+import { PageTabs } from "./PageTabs";
+import { usePage } from "./usePage";
 import { HistoryRail } from "./HistoryRail";
 import { TopBar, type Tab } from "./TopBar";
+import { useVersions } from "./useVersions";
+import { VersionPicker } from "./VersionPicker";
 import { useStudioKeys } from "./useStudioKeys";
 
 /** What a new screen starts from: a sentence, or markup the user pasted. */
-export type Start = { text: string; images?: ReferenceImage[] } | { spec: Spec };
+export type Start = { text: string; images?: ReferenceImage[]; versions?: boolean } | { spec: Spec };
 
 type Message = { kind: "info" | "error"; text: string };
 type Props = {
@@ -50,6 +55,7 @@ const CONFLICT: Message = { kind: "error", text: "This project was changed in an
 
 export function Studio({ project, settings, start, onHome, onRename, onDelete, onOpenSettings }: Props) {
   const { session, state } = useSession(project.history);
+  const { versions, draw, again, pick, stop } = useVersions(session);
   const saveState = useAutosave(project, session);
   const [viewport, setViewport] = useState<Viewport>("desktop");
   const [tab, setTab] = useState<Tab>("preview");
@@ -67,6 +73,7 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
   const started = useRef(false);
   const committed = currentSpec(state.history);
   const spec = state.preview ?? committed;
+  const { page, setPage } = usePage(spec, session);
   const pins = pinsOf(state).filter((key) => spec.elements[key]);
 
   const submit = useCallback(
@@ -101,10 +108,11 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
     const timer = setTimeout(() => {
       started.current = true;
       if ("spec" in start) session.apply(start.spec, "Imported HTML");
+      else if (start.versions) draw(start);
       else submit(start.text, start.images);
     });
     return () => clearTimeout(timer);
-  }, [start, session, submit]);
+  }, [start, session, submit, draw]);
 
   const runCheck = () => {
     session.select(null);
@@ -170,50 +178,59 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
             onStep={(pixels) => setRail(railWidth(rail === 0 && pixels > 0 ? RAIL.min : (rail ?? RAIL.normal) + pixels))}
             onReset={() => setRail(null)}
           />
-          <div className="canvas">
-            <Preview
-              spec={spec}
-              viewport={viewport}
-              custom={custom}
-              onWidth={setCustom}
-              selected={state.selected}
-              pins={pins}
-              interactive={trying}
-              draft={state.drafting}
-              working={state.working}
-              follow={state.working && !isEmptySpec(committed)}
-              checkRun={checkRun}
-              onSelect={(key, add) => session.select(key, add || pinMode || speech.listening)}
-              onHover={session.hover}
-              onKey={onKey}
-              onReport={(next) => (setChecking(false), setReport(next))}
-              empty={<EmptyState working={state.working} />}
-              covered={tab === "code"}
-            />
-            {tab === "code" && <CodeView spec={spec} selected={state.selected} onDone={onDone} onError={onError} />}
-            {(checking || report) && (
-              <ChecksPanel report={report} onPick={(key) => session.select(key)} onFix={fix} onDismiss={() => setReport(null)} />
-            )}
-          </div>
-          <Dock
-            notice={notice}
-            onRetry={retry ? () => submit(retry.text, retry.images) : null}
-            chips={state.working || speech.listening ? [] : chipsFor({ spec: committed, picked: pins, submit, apply: session.apply })}
-            targets={pins.map((key) => ({ key, label: describeElement(spec, key) ?? key }))}
-            onUnpin={(key) => session.select(key, true)}
-            pinMode={isEmptySpec(spec) || state.working ? null : pinMode}
-            empty={isEmptySpec(spec)}
-            onPinMode={() => setPinMode(!pinMode)}
-            working={state.working}
-            left={state.left}
-            onStop={session.stop}
-            queued={state.queued}
-            onUnqueue={session.unqueue}
-            returned={state.returned}
-            onSubmit={submit}
-            speech={speech}
-            onError={onError}
-          />
+          {versions ? (
+            <VersionPicker versions={versions} onPick={pick} onStop={stop} onAgain={again} />
+          ) : (
+            <>
+              <PageTabs pages={pagesOf(spec)} shown={shownPage(spec, page)?.id ?? null} onPage={setPage} />
+              <div className="canvas">
+                <Preview
+                  spec={spec}
+                  page={page}
+                  onPage={setPage}
+                  viewport={viewport}
+                  custom={custom}
+                  onWidth={setCustom}
+                  selected={state.selected}
+                  pins={pins}
+                  interactive={trying}
+                  draft={state.drafting}
+                  working={state.working}
+                  follow={state.working && !isEmptySpec(committed)}
+                  checkRun={checkRun}
+                  onSelect={(key, add) => session.select(key, add || pinMode || speech.listening)}
+                  onHover={session.hover}
+                  onKey={onKey}
+                  onReport={(next) => (setChecking(false), setReport(next))}
+                  empty={<EmptyState working={state.working} />}
+                  covered={tab === "code"}
+                />
+                {tab === "code" && <CodeView spec={pageView(spec, page)} selected={state.selected} onDone={onDone} onError={onError} />}
+                {(checking || report) && (
+                  <ChecksPanel report={report} onPick={(key) => session.select(key)} onFix={fix} onDismiss={() => setReport(null)} />
+                )}
+              </div>
+              <Dock
+                notice={notice}
+                onRetry={retry ? () => submit(retry.text, retry.images) : null}
+                chips={state.working || speech.listening ? [] : chipsFor({ spec: committed, picked: pins, submit, apply: session.apply })}
+                targets={pins.map((key) => ({ key, label: describeElement(spec, key) ?? key }))}
+                onUnpin={(key) => session.select(key, true)}
+                pinMode={isEmptySpec(spec) || state.working ? null : pinMode}
+                empty={isEmptySpec(spec)}
+                onPinMode={() => setPinMode(!pinMode)}
+                working={state.working}
+                left={state.left}
+                onStop={session.stop}
+                queued={state.queued}
+                onUnqueue={session.unqueue}
+                returned={state.returned}
+                onSubmit={submit}
+                speech={speech}
+                onError={onError}
+              />
+            </>
+          )}
         </main>
       </div>
       {importing && (

@@ -1,5 +1,6 @@
 /** Splits a screen into one React component per top-level section. */
 import { textContent } from "@/lib/spec/graph";
+import { linkedPage, pageId, pagesOf } from "@/lib/spec/pages";
 import { ROOT_KEY, TEXT, type Spec } from "@/lib/spec/types";
 import { PLACEHOLDER_SRC, toJsx, type Used } from "./jsx";
 
@@ -21,7 +22,7 @@ function baseName(spec: Spec, key: string): string {
   const { type, props, children } = spec.elements[key];
   const heading = children.find((c) => /^h[1-3]$/.test(spec.elements[c]?.type ?? ""));
   return (
-    pascal(props["data-section"] ?? "") || TAG_NAMES[type] || pascal(heading ? textContent(spec, heading) : "") || "Section"
+    pascal(props["data-section"] ?? "") || pascal(pageId(props["data-page"] ?? "").replaceAll("-", " ")) || TAG_NAMES[type] || pascal(heading ? textContent(spec, heading) : "") || "Section"
   );
 }
 
@@ -46,7 +47,39 @@ export function componentSource(spec: Spec, key: string, wanted: string): string
   return `${HEADER}${imports}${constants}export default function ${name}() {\n  return (\n${markup}\n  );\n}\n`;
 }
 
-export function screenFiles(spec: Spec): Record<string, string> {
+/** Links between pages are written the way the exported screen reads them. */
+function withPageLinks(spec: Spec): Spec {
+  const elements = Object.entries(spec.elements).map(([key, element]) => {
+    const page = element.type === "a" ? linkedPage(spec, element.props.href ?? "") : null;
+    return [key, page ? { ...element, props: { ...element.props, href: `#${page.id}` } } : element] as const;
+  });
+  return { ...spec, elements: Object.fromEntries(elements) };
+}
+
+const PAGE_STATE = (ids: string[]) => `const PAGES = ${JSON.stringify(ids)};
+
+/** The address says which page shows: /#${ids[1] ?? ids[0]}. Other # links stay on the page. */
+function usePage(): string {
+  const inAddress = () => PAGES.find((page) => page === window.location.hash.slice(1));
+  const [page, setPage] = useState(() => inAddress() ?? PAGES[0]);
+  useEffect(() => {
+    const change = () => {
+      const next = inAddress();
+      if (!next) return;
+      setPage(next);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  return page;
+}
+
+`;
+
+export function screenFiles(drawn: Spec): Record<string, string> {
+  const spec = withPageLinks(drawn);
+  const pages = pagesOf(spec).map((page) => page.id);
   const top = (spec.elements[spec.root || ROOT_KEY]?.children ?? []).filter((c) => spec.elements[c].type !== TEXT);
   // Lower case, because Windows treats Faq.tsx and FAQ.tsx as one file.
   const taken = new Set(RESERVED);
@@ -55,14 +88,16 @@ export function screenFiles(spec: Spec): Record<string, string> {
     let name = base;
     for (let i = 2; taken.has(name.toLowerCase()); i += 1) name = `${base}${i}`;
     taken.add(name.toLowerCase());
-    return { name, key };
+    return { name, key, page: pageId(spec.elements[key].props["data-page"] ?? "") };
   });
-  const screen = `${HEADER}${parts.map((p) => `import ${p.name} from "./${p.name}";`).join("\n")}
+  const shown = ({ name, page }: (typeof parts)[number]) =>
+    page ? `      {page === ${JSON.stringify(page)} && <${name} />}` : `      <${name} />`;
+  const screen = `${HEADER}${pages.length ? 'import { useEffect, useState } from "react";\n' : ""}${parts.map((p) => `import ${p.name} from "./${p.name}";`).join("\n")}
 
-export default function Screen() {
-  return (
+${pages.length ? PAGE_STATE(pages) : ""}export default function Screen() {
+${pages.length ? "  const page = usePage();\n" : ""}  return (
     <>
-${parts.map((p) => `      <${p.name} />`).join("\n")}
+${parts.map(shown).join("\n")}
     </>
   );
 }

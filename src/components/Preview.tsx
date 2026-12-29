@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { linkedPage, pageView, shownPage } from "@/lib/spec/pages";
 import { isEmptySpec, rootProps, type Spec } from "@/lib/spec/types";
 import { screenWidth } from "@/lib/studio/sizes";
 import { themeVariables } from "@/lib/theme/css";
@@ -17,6 +18,10 @@ const EDGE = 14;
 
 type Props = {
   spec: Spec;
+  /** The page wanted, by id. The first one shows when it does not exist. */
+  page: string | null;
+  /** A link to another page was followed. */
+  onPage: (id: string) => void;
   viewport: Viewport;
   /** A width dragged by hand, in place of the viewport's own. */
   custom: number | null;
@@ -43,12 +48,15 @@ type Props = {
 };
 
 export function Preview(props: Props) {
-  const { spec, viewport, custom, onWidth, selected, pins, interactive, draft, working, follow, checkRun, empty, covered } = props;
+  const { spec: whole, page: wanted, viewport, custom, onWidth, selected, pins, interactive, draft, working, follow, checkRun, empty, covered } = props;
   const pane = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const handlers = useRef(props);
   const [ready, setReady] = useState(0);
   const [size, setSize] = useState({ width: 0, height: 0 });
+
+  const page = shownPage(whole, wanted)?.id ?? null;
+  const spec = useMemo(() => pageView(whole, page), [whole, page]);
 
   const post = (message: unknown) => frame.current?.contentWindow?.postMessage(message, "*");
 
@@ -63,7 +71,10 @@ export function Preview(props: Props) {
       if (data.type === "ready") setReady((n) => n + 1);
       else if (data.type === "click") handlers.current.onSelect(data.key, data.add === true);
       else if (data.type === "hover") handlers.current.onHover(data.key);
-      else if (data.type === "key") handlers.current.onKey(data);
+      else if (data.type === "link") {
+        const next = linkedPage(handlers.current.spec, String(data.href));
+        if (next) handlers.current.onPage(next.id);
+      } else if (data.type === "key") handlers.current.onKey(data);
       else if (data.type === "report") handlers.current.onReport(data);
     };
     window.addEventListener("message", onMessage);
@@ -93,6 +104,10 @@ export function Preview(props: Props) {
     const handle = requestAnimationFrame(() => post({ type: "render", spec, vars, follow }));
     return () => cancelAnimationFrame(handle);
   }, [ready, spec, follow]);
+
+  useEffect(() => {
+    if (ready && page) post({ type: "top" });
+  }, [ready, page]);
 
   useEffect(() => {
     if (ready) post({ type: "view", view: { selected, pins: pins.length > 1 ? pins : [], interactive } });

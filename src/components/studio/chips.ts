@@ -22,6 +22,8 @@ type Options = {
   apply: (change: Spec | ((current: Spec) => Spec), label: string) => void;
 };
 
+const ADD_PAGE = "Add a page";
+
 /** The one-press suggestions that fit what is on screen and what is picked. */
 export function chipsFor({ spec, picked, submit, apply }: Options): Chip[] {
   if (isEmptySpec(spec)) return STARTERS.map((label) => ({ label, run: () => submit(label) }));
@@ -31,5 +33,6 @@ export function chipsFor({ spec, picked, submit, apply }: Options): Chip[] {
       run: () => apply((current) => picked.reduce(change, current), label),
     }));
   }
-  return quickStyles(spec).map(({ label, changes }) => ({ label, run: () => apply(withTheme(spec, changes), label) }));
+  const styles = quickStyles(spec).map(({ label, changes }) => ({ label, run: () => apply(withTheme(spec, changes), label) }));
+  return [...styles, { label: ADD_PAGE, run: () => submit("Add the next page this site needs, linked from the navigation") }];
 }

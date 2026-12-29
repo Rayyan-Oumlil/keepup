@@ -24,6 +24,10 @@ export const generateRequestSchema = z.object({
   /** What the pointer is over, and what was changed last: what "this" or "it" may mean. */
   pointer: z.string().max(LIMITS.key).nullable().optional(),
   recent: z.string().max(LIMITS.key).nullable().optional(),
+  /** The name of the page being looked at, when the screen has several. */
+  page: z.string().max(LIMITS.value).nullable().optional(),
+  /** Which of several designs of the same request this one is. */
+  variant: z.number().int().min(1).max(3).optional(),
   feedback: z.string().max(1000).optional(),
   images: z.array(imageSchema).max(MAX_IMAGES).optional(),
 });

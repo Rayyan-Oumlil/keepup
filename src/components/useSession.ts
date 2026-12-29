@@ -15,7 +15,7 @@ async function accountHeader(): Promise<Record<string, string>> {
   return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
 }
 
-const fetcher: Fetcher = async (body, signal) => {
+export const fetcher: Fetcher = async (body, signal) => {
   const account = await accountHeader();
   const response = await fetch("/api/generate", {
     method: "POST",

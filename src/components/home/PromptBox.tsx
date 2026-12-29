@@ -1,5 +1,6 @@
 "use client";
 
+import { isPublicSite } from "@/lib/publicSite";
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { ReferenceImage } from "@/lib/session/request";
 import type { DraftEvent } from "@/lib/voice/draft";
@@ -10,19 +11,20 @@ import { useSpeech } from "../useSpeech";
 
 type Props = {
   busy: boolean;
-  onCreate: (text: string, images?: ReferenceImage[]) => void;
+  onCreate: (text: string, images?: ReferenceImage[], versions?: boolean) => void;
   onError: (message: string) => void;
 };
 
 export function PromptBox({ busy, onCreate, onError }: Props) {
   const [text, setText] = useState("");
   const { images, attach, paste, remove, clear } = useAttachments(onError);
+  const [versions, setVersions] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
 
   const create = (spoken?: string) => {
     const request = (spoken ?? text).trim() || (images.length ? "Build the screen in this picture" : "");
     if (!request) return field.current?.focus();
-    onCreate(request, images.length ? images : undefined);
+    onCreate(request, images.length ? images : undefined, versions);
     clear();
   };
 
@@ -59,6 +61,10 @@ export function PromptBox({ busy, onCreate, onError }: Props) {
         <PictureList images={images} onRemove={remove} />
         <div className="prompt-row">
           <PictureButton onFiles={attach} />
+          <label className="choice" title={isPublicSite() ? "Counts as three changes" : undefined}>
+            <input type="checkbox" checked={versions} onChange={(e) => setVersions(e.target.checked)} />
+            Three versions
+          </label>
           <span className="status" role="status">{speech.listening ? "Listening…" : ""}</span>
           <span className="prompt-end">
             <button

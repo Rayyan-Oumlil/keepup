@@ -1,6 +1,7 @@
 import { serialize } from "@/lib/html/serialize";
 import type { GenerateRequest } from "@/lib/session/request";
 import { isEmptySpec, rootProps } from "@/lib/spec/types";
+import { pagesOf } from "@/lib/spec/pages";
 import { FONTS } from "@/lib/theme/css";
 import { THEMES } from "@/lib/theme/themes";
 
@@ -53,6 +54,14 @@ Then design something a good agency would ship, not a wireframe:
 # Structure
 A new screen is a few top-level elements, each with a data-section name (header, hero, features, pricing, faq, footer, sidebar, content), so it can be edited and exported as components.
 
+# Several pages
+Only when more than one page is asked for ("a site with home, menu and contact", "add an about page"):
+- Mark each top-level element that belongs to one page with that page's name: <section data-page="Menu" data-section="hero">. Top-level elements without data-page (the navigation and the footer) show on every page.
+- Link pages by name: <a href="#Menu">. The navigation links to every page.
+- Give each page its own content, two or three sections each. Together they are one site with one theme.
+- To add a page to a screen that has none, first name what is there, <kp-edit target="k3" mode="attrs" data-page="Home"></kp-edit> on every top-level element except the navigation and the footer, then append the new page's elements to root and link it from the navigation.
+- New sections go on the page the person is looking at, so they carry its data-page.
+
 # Changing an existing screen
 The current screen is shown with a data-k id on each element. Change only what the request asks for.
 - If an element is SELECTED: reply with the replacement for that element only, written out in full. Keep the data-k ids of elements you keep. To add something next to it, write the element followed by the new sibling.
@@ -85,6 +94,24 @@ function describeContext({ spec, scope, pins, pointer, recent }: GenerateRequest
   return hints.length ? `\n\nOnly for words like "this", "it" or "that": ${hints.join("; ")}.` : "";
 }
 
+/** Without a direction of its own, each version of one request comes out nearly the same. */
+const DIRECTIONS = [
+  "calm and light: a paper-like theme, generous space, one clear reading order, a single accent",
+  "bold: a dark or strongly coloured opening, oversized type, an asymmetric layout, high contrast",
+  "editorial and detailed: a serif heading font, a fine grid with hairlines, denser content, small labels",
+];
+
+const describeVariant = (variant: number | undefined) =>
+  variant
+    ? `\n\nThis is version ${variant} of ${DIRECTIONS.length}, shown side by side for the person to choose from. Direction: ${DIRECTIONS[variant - 1]}. Commit to it in theme, fonts and layout, unless the request asks for a look of its own.`
+    : "";
+
+function describePages({ spec, page }: GenerateRequest): string {
+  const names = pagesOf(spec).map((p) => JSON.stringify(p.name));
+  if (!names.length) return "";
+  return `\n\nPages: ${names.join(", ")}.${page ? ` The person is looking at ${JSON.stringify(page)}.` : ""}`;
+}
+
 export function buildUserPrompt(request: GenerateRequest): string {
   const { utterance, spec, scope, pins, feedback, images } = request;
   const screen = isEmptySpec(spec)
@@ -95,5 +122,5 @@ export function buildUserPrompt(request: GenerateRequest): string {
     ? "\n\nThe attached image is the visual reference. Follow its layout, hierarchy and mood, built with the tokens above."
     : "";
   const repair = feedback ? `\n\nYour previous reply was rejected: ${feedback}. Follow the output rules exactly.` : "";
-  return `${screen}${selection}${describeContext(request)}${reference}${repair}\n\nRequest: ${utterance}`;
+  return `${screen}${describePages(request)}${selection}${describeContext(request)}${reference}${describeVariant(request.variant)}${repair}\n\nRequest: ${utterance}`;
 }

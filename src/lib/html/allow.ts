@@ -40,7 +40,7 @@ const ATTRIBUTES = [
   "class", "id", "role", "title", "alt", "type", "name", "placeholder", "value", "for", "checked", "disabled",
   "selected", "readonly", "required", "multiple", "rows", "cols", "colspan", "rowspan", "min", "max", "step",
   "width", "height", "href", "src", "style", "open", "label", "scope", "datetime", "lang", "dir", "tabindex",
-  "data-icon", "data-section", "data-name",
+  "data-icon", "data-section", "data-name", "data-page",
   ...SVG_ATTRIBUTES,
 ];
 

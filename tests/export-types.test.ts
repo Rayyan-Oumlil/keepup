@@ -58,6 +58,11 @@ const single = (type: string, props: Record<string, string>): Spec => {
 };
 
 describe("exported components typecheck", () => {
+  it("for a site with several pages", async () => {
+    const files = screenFiles(build('<nav><a href="#Menu">Menu</a></nav><section data-page="Home"><h1>Hi</h1></section><section data-page="Menu"><h1>Food</h1></section>'));
+    expect(await typeErrors(files)).toEqual([]);
+  }, 60_000);
+
   it("for every allowed tag carrying every allowed attribute", async () => {
     const files = Object.fromEntries(
       [...TAGS.values()].map((tag, i) => {

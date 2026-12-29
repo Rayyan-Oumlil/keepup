@@ -194,7 +194,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
         <Home
           settings={settings}
           busy={busy}
-          onCreate={(text, images) => create(projectNameFrom(text), { text, images })}
+          onCreate={(text, images, versions) => create(projectNameFrom(text), { text, images, versions })}
           onImport={(spec) => create("Imported screen", { spec })}
           onOpen={visit}
           onOpenSettings={() => setSettingsOpen(true)}

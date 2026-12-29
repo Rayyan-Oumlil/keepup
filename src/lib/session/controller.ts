@@ -52,7 +52,7 @@ type Turn = {
 };
 
 /** What the model is told to work on, and what "this" or "it" may mean. */
-type Aim = Pick<GenerateRequest, "scope" | "pins" | "pointer" | "recent">;
+type Aim = Pick<GenerateRequest, "scope" | "pins" | "pointer" | "recent" | "page">;
 
 /** What was picked when a request was typed, which may differ from what is picked when it runs. */
 type Picked = { selected: string | null; also: string[]; hovered: string | null };
@@ -91,6 +91,7 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
   let turn: Turn | null = null;
   let voice: DraftState = IDLE;
   let hovered: string | null = null;
+  let page: string | null = null;
   let lastEdited: string | null = null;
   /** Set when the user takes over mid-utterance; the rest of that speech is ignored. */
   let muted = false;
@@ -234,6 +235,7 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
       pins: pins.length > 1 ? pins : undefined,
       pointer: pins.length ? null : at.hovered,
       recent: pins.length ? null : lastEdited,
+      page,
     };
     // A new screen is the expensive work, so it waits until the sentence is finished.
     if (draft && tierFor({ ...aim, utterance, spec, images }) === "design") return Promise.resolve();
@@ -321,6 +323,10 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
       }
       drain();
     },
+    /** A drawing made outside the session was counted too. */
+    counted(left: number) {
+      update({ left });
+    },
     unqueue(index: number) {
       setLine(line.filter((_, i) => i !== index));
     },
@@ -346,6 +352,10 @@ export function createSession({ fetcher, initial, history: saved }: SessionOptio
     select,
     hover(key: string | null) {
       hovered = key;
+    },
+    /** The page being looked at, by name. Null when there is only one. */
+    look(name: string | null) {
+      page = name;
     },
     navigate(direction: Direction) {
       const spec = currentSpec(state.history);

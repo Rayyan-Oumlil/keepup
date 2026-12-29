@@ -109,3 +109,17 @@ body[data-resizing] iframe { pointer-events: none; }
   .dock-input .btn-solid { margin-left: auto; }
 }
 .dock-left { margin: 0; padding-left: 6px; font-size: 12px; color: var(--muted); }
+.pages { display: flex; justify-content: safe center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.pages button { flex: none; min-height: 32px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; }
+.pages button:hover { color: var(--ink); }
+.pages button[aria-current] { background: var(--panel); color: var(--ink); }
+.versions { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 8px 14px 24px; }
+.versions-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.versions-head h2 { margin: 0; font-size: 26px; }
+.versions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.versions-grid .card { display: flex; flex-direction: column; gap: 12px; }
+.versions-grid .shot { background: var(--panel); }
+.versions-note { margin: 0; font-size: 13px; color: var(--muted); }
+.versions-note[data-kind="error"] { color: var(--bad); }
+.choice { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }

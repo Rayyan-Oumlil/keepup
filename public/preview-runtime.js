@@ -133,6 +133,8 @@
       if (view.interactive) {
         // Links would leave the screen and the sandbox blocks form posts.
         if (event.target.closest?.("a, form button, form input[type=submit]")) event.preventDefault();
+        const href = event.target.closest?.("a")?.getAttribute("href");
+        if (href?.startsWith("#")) send({ type: "link", href });
         return;
       }
       event.preventDefault();
@@ -209,6 +211,7 @@
       Object.assign(view, message.view);
       draw();
     } else if (message.type === "check") check();
+    else if (message.type === "top") scrollTo(0, 0);
     else if (message.type === "unhover") hover(null);
   });
 

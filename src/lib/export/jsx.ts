@@ -17,7 +17,7 @@ const BOOLEAN = new Set(["checked", "disabled", "readonly", "required", "multipl
 const NUMERIC = new Set(["rows", "cols", "colspan", "rowspan", "tabindex"]);
 const FORM_FIELDS = new Set(["input", "textarea", "select"]);
 /** Only meaningful to the editor. */
-const EDITOR_ONLY = new Set(["data-icon", "data-name", "data-section"]);
+const EDITOR_ONLY = new Set(["data-icon", "data-name", "data-section", "data-page"]);
 
 /** Attributes React only types on some elements. Anything not listed fits everywhere. */
 const ONLY_ON: Record<string, string[]> = {
