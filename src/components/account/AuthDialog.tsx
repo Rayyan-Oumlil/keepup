@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/cloud/client";
+import type { AccountPrompt } from "@/lib/signUpPrompt";
 import { Dialog } from "../ui/Dialog";
 import { MIN_PASSWORD } from "./password";
 
-type Props = { onClose: () => void; onSignedIn: () => void };
+type Props = { prompt: AccountPrompt; onClose: () => void; onSignedIn: () => void };
 type Mode = "in" | "up" | "forgot";
 
 const WORDS: Record<Mode, { title: string; action: string }> = {
@@ -14,8 +15,8 @@ const WORDS: Record<Mode, { title: string; action: string }> = {
   forgot: { title: "Reset your password", action: "Send the link" },
 };
 
-export function AuthDialog({ onClose, onSignedIn }: Props) {
-  const [mode, setMode] = useState<Mode>("up");
+export function AuthDialog({ prompt, onClose, onSignedIn }: Props) {
+  const [mode, setMode] = useState<Mode>(prompt.mode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,7 +71,8 @@ export function AuthDialog({ onClose, onSignedIn }: Props) {
   return (
     <Dialog title={WORDS[mode].title} onClose={onClose}>
       <form onSubmit={submit} className="form">
-        {mode === "up" && <p className="hint">Your screens are saved and open on any device. Free.</p>}
+        {prompt.reason && <p>{prompt.reason}</p>}
+        {mode === "up" && !prompt.reason && <p className="hint">Your screens are saved and open on any device. Free.</p>}
         <label>
           Email
           <input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/server/projects";
 import type { PublicSettings } from "@/lib/server/settings";
 import { isPublicSite } from "@/lib/publicSite";
-import { SIGN_UP_EVENT } from "@/lib/signUpPrompt";
+import { SIGN_UP_EVENT, type AccountPrompt } from "@/lib/signUpPrompt";
 import { projectNameFrom } from "@/lib/session/projectName";
 import { AuthDialog } from "./account/AuthDialog";
 import { linkProblem } from "./account/linkProblem";
@@ -103,7 +103,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
   const { open, loading, show, visit, rename } = useRoute(initialId, setError);
   const run = useCallback((task: () => Promise<void>) => void task().catch((e: Error) => setError(e.message)), []);
   const { account, signOut, recovering, recovered } = useAccount();
-  const [authOpen, setAuthOpen] = useState(false);
+  const [prompt, setPrompt] = useState<AccountPrompt | null>(null);
 
   const begin = (name: string, start: Start) => {
     if (creating.current) return;
@@ -136,7 +136,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
   };
 
   useEffect(() => {
-    const ask = () => setAuthOpen(true);
+    const ask = (event: Event) => setPrompt((event as CustomEvent<AccountPrompt>).detail);
     window.addEventListener(SIGN_UP_EVENT, ask);
     return () => window.removeEventListener(SIGN_UP_EVENT, ask);
   }, []);
@@ -150,7 +150,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
   }, []);
 
   const signedIn = () => {
-    setAuthOpen(false);
+    setPrompt(null);
     setError(null);
   };
   const leave = () =>
@@ -200,11 +200,11 @@ export function App({ initialSettings, problem, initialId }: Props) {
           onOpenSettings={() => setSettingsOpen(true)}
           onError={setError}
           account={account}
-          onSignIn={() => setAuthOpen(true)}
+          onSignIn={() => setPrompt({ mode: "up" })}
           onSignOut={leave}
         />
       )}
-      {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} onSignedIn={signedIn} />}
+      {prompt && <AuthDialog prompt={prompt} onClose={() => setPrompt(null)} onSignedIn={signedIn} />}
       {recovering && <PasswordDialog onClose={recovered} onSaved={recovered} />}
       {settingsOpen && (
         <SettingsDialog settings={settings} onClose={() => ((waiting.current = null), setSettingsOpen(false))} onSaved={saved} />

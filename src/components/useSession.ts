@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/cloud/client";
 import type { History } from "@/lib/history/tree";
 import { createSession } from "@/lib/session/controller";
-import { SIGN_UP_EVENT } from "@/lib/signUpPrompt";
+import { accountPrompt, SIGN_UP_EVENT } from "@/lib/signUpPrompt";
 import type { Fetcher } from "@/lib/session/runTurn";
 import { isPublicSite } from "@/lib/publicSite";
 
@@ -16,13 +16,15 @@ async function accountHeader(): Promise<Record<string, string>> {
 }
 
 const fetcher: Fetcher = async (body, signal) => {
+  const account = await accountHeader();
   const response = await fetch("/api/generate", {
     method: "POST",
-    headers: { "content-type": "application/json", ...(await accountHeader()) },
+    headers: { "content-type": "application/json", ...account },
     body: JSON.stringify(body),
     signal,
   });
-  if (isPublicSite() && response.status === 401) window.dispatchEvent(new Event(SIGN_UP_EVENT));
+  const prompt = isPublicSite() ? await accountPrompt(response, "authorization" in account) : null;
+  if (prompt) window.dispatchEvent(new CustomEvent(SIGN_UP_EVENT, { detail: prompt }));
   return response;
 };
 

@@ -5,8 +5,8 @@ import { fail } from "./requests";
 
 const REFUSALS: Record<string, [number, string]> = {
   signed_out: [401, "Sign in again to keep going."],
-  guest_limit: [401, "Create a free account to keep going. Your screen comes with you."],
-  guests_full: [401, "Create a free account to keep going."],
+  guest_limit: [401, "You have used today's free changes. Create a free account to keep going: your screen comes with you."],
+  guests_full: [401, "Too many visitors are drawing today. Create a free account to keep going."],
   user_limit: [429, "You have used today's screens. Come back tomorrow."],
   site_limit: [429, "Keepup has reached today's limit. Come back tomorrow."],
 };
