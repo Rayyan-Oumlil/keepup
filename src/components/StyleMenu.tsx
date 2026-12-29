@@ -4,9 +4,8 @@ import { rootProps, type Spec } from "@/lib/spec/types";
 import { withTheme } from "@/lib/theme/apply";
 import { FONTS, THEME_TOKENS_BY_NAME, themeName, themeVariables } from "@/lib/theme/css";
 import { THEMES } from "@/lib/theme/themes";
+import { CORNERS, styleLabel, titled } from "@/lib/theme/words";
 import { Menu } from "./ui/Menu";
-
-const CORNERS = [["Square", "0"], ["Slight", "0.375rem"], ["Round", "0.75rem"], ["Very round", "1.25rem"]] as const;
 
 type Props = { spec: Spec; onApply: (change: (current: Spec) => Spec, label: string) => void };
 
@@ -16,13 +15,13 @@ export function StyleMenu({ spec, onApply }: Props) {
   const tokens = THEME_TOKENS_BY_NAME[theme];
   const corners = props.radius ?? tokens.radius;
   const primary = themeVariables(props)["--primary"];
-  const set = (name: string, value: string) => onApply((current) => withTheme(current, { [name]: value }), `${name}: ${value}`);
+  const set = (name: string, value: string) => onApply((current) => withTheme(current, { [name]: value }), styleLabel(name, value));
 
   const fontSelect = (name: "font" | "headingfont", label: string) => (
     <label>
       {label}
       <select className="field" value={props[name] ?? tokens[name]} onChange={(e) => set(name, e.target.value)}>
-        {Object.keys(FONTS).map((font) => <option key={font}>{font}</option>)}
+        {Object.keys(FONTS).map((font) => <option key={font} value={font}>{titled(font)}</option>)}
       </select>
     </label>
   );
@@ -33,7 +32,7 @@ export function StyleMenu({ spec, onApply }: Props) {
         <label>
           Theme
           <select className="field" aria-label="Theme" value={theme} onChange={(e) => set("theme", e.target.value)}>
-            {THEMES.map((t) => <option key={t}>{t}</option>)}
+            {THEMES.map((t) => <option key={t} value={t}>{titled(t)}</option>)}
           </select>
         </label>
         <label>
@@ -53,7 +52,7 @@ export function StyleMenu({ spec, onApply }: Props) {
         <label>
           Corners
           <select className="field" value={corners} onChange={(e) => set("radius", e.target.value)}>
-            {!CORNERS.some(([, value]) => value === corners) && <option>{corners}</option>}
+            {!CORNERS.some(([, value]) => value === corners) && <option value={corners}>As designed</option>}
             {CORNERS.map(([name, value]) => <option key={value} value={value}>{name}</option>)}
           </select>
         </label>

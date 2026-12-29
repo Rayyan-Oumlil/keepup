@@ -101,7 +101,7 @@ body[data-resizing] iframe { pointer-events: none; }
   .splitter-rail, .splitter-screen, .screen-size { display: none; }
   .studio-body[data-history="hidden"] .rail { display: flex; }
   /* The screen and the dock share the window; history is below, a scroll away. */
-  .stage { height: calc(100dvh - 118px); min-height: 520px; }
+  .stage { flex: none; height: calc(100dvh - 140px); min-height: 520px; }
   .rail { order: 2; width: auto; padding-bottom: 8px; }
   .takes { max-height: 260px; }
   .dock-top .btn { min-height: 32px; padding: 0 10px; }

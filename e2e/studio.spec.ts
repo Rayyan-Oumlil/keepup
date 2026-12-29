@@ -54,7 +54,7 @@ test("click an element, change only it, undo", async ({ page }) => {
   const before = { pro: await height(pro), starter: await height(starter) };
 
   await pro.click();
-  await expect(targets(page)).toContainText("button “Choose Pro”");
+  await expect(targets(page)).toContainText("Button “Choose Pro”");
   await expect(screen(page).locator("[data-outline]")).toHaveCount(1);
   await page.getByRole("button", { name: "Bigger", exact: true }).click();
   await expect.poll(() => height(pro)).toBeGreaterThan(before.pro);
@@ -72,7 +72,7 @@ test("navigates the selection with the keyboard and clears it", async ({ page })
   await build(page, "a pricing page", "Simple pricing");
   await screen(page).getByRole("button", { name: "Choose Team" }).click();
   await page.keyboard.press("ArrowUp");
-  await expect(targets(page)).toContainText("div");
+  await expect(targets(page)).toContainText("Block");
   await page.keyboard.press("Escape");
   await expect(targets(page)).toHaveCount(0);
 });
@@ -147,7 +147,7 @@ test("checks the screen for accessibility and overflow", async ({ page }) => {
   await expect(screen(page).getByRole("heading", { name: "Broken" })).toBeVisible();
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByTestId("checks")).toContainText("wider than");
-  await expect(page.getByTestId("checks")).toContainText("alternative text");
+  await expect(page.getByTestId("checks")).toContainText("A picture has no description");
   await expect(page.getByRole("button", { name: "Fix with AI", exact: true })).toBeVisible();
 });
 
@@ -287,7 +287,7 @@ test("a real click lands on the right element when the preview is scaled down", 
   const scale = frame.width / inside.width;
   expect(scale).toBeLessThan(0.8);
   await page.mouse.click(frame.x + inside.x * scale, frame.y + inside.y * scale);
-  await expect(targets(page)).toContainText("button “Choose Team”");
+  await expect(targets(page)).toContainText("Button “Choose Team”");
 });
 
 test("drafts while you are still speaking, then keeps the draft", async ({ page }) => {

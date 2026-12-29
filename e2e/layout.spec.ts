@@ -55,3 +55,10 @@ test("smaller text changes every size", async ({ page }) => {
   await expect.poll(() => size("h1")).toBeCloseTo(title * 0.9, 0);
   expect(await size("body")).toBeCloseTo(body * 0.9, 0);
 });
+
+test("on a phone the screen being made gets most of the window", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const canvas = (await page.getByTestId("canvas").boundingBox())!;
+  expect(canvas.height).toBeGreaterThan(844 * 0.45);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

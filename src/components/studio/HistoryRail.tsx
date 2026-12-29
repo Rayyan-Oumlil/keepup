@@ -1,3 +1,4 @@
+import { isPublicSite } from "@/lib/publicSite";
 import type { History, HistoryNode } from "@/lib/history/tree";
 import type { TurnStats } from "@/lib/session/controller";
 import { isEmptySpec, rootProps } from "@/lib/spec/types";
@@ -47,7 +48,7 @@ export function HistoryRail({ history, lastTurn, onGoto }: Props) {
         ))}
       </ol>
       <dl className="stats" data-testid="stats">
-        {lastTurn && (
+        {lastTurn && !isPublicSite() && (
           <>
             <dt>Handled by</dt><dd>{lastTurn.model ?? "model"}</dd>
             <dt>First change</dt><dd>{seconds(lastTurn.firstPatchMs)}</dd>

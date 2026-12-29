@@ -54,10 +54,18 @@ describe("every sentence goes to the model", () => {
     expect(sent[1].recent).toBe(upgrade);
   });
 
-  it.each(["undo", "go back", "redo", "stop"])("keeps %s to itself", async (said) => {
+  it.each(["undo", "go back", "redo", "stop", "annule", "Annuler", "annule ça", "reviens en arrière", "rétablir"])("keeps %s to itself", async (said) => {
     const { session, sent } = recording();
     await session.submit(said);
     expect(sent).toEqual([]);
+  });
+
+  it.each(["undo", "annule", "annule ça", "retour en arrière"])("takes back the last change on “%s”", async (said) => {
+    const { session } = recording(() => `<kp-edit target="${upgrade}" mode="attrs" class="px-8"></kp-edit>`);
+    await session.submit("make the upgrade button wider");
+    expect(session.getState().history.current).toBe(1);
+    await session.submit(said);
+    expect(session.getState().history.current).toBe(0);
   });
 
   it("tells the model about the pointer and the last change, only when nothing is picked", () => {
@@ -117,6 +125,10 @@ describe("a model that only switches between light and dark", () => {
     const { "--primary": primary, "--background": background } = themeVariables(props(dark));
     expect(readableOn(background)).toBe("#ffffff");
     expect(contrastRatio(primary, background)).toBeGreaterThanOrEqual(4.5);
+    // Prices and links sit on cards and bands too, which are lighter than the page.
+    for (const surface of ["--card", "--muted"]) {
+      expect(contrastRatio(primary, themeVariables(props(dark))[surface])).toBeGreaterThanOrEqual(4.5);
+    }
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(primary.slice(i, i + 2), 16));
     expect(r).toBeGreaterThan(Math.max(g, b));
   });

@@ -1,4 +1,5 @@
 import type { Report } from "../Preview";
+import { checkWords } from "./checkWords";
 
 type Props = {
   /** Null while the checks are still running. */
@@ -11,12 +12,12 @@ type Props = {
 export function ChecksPanel({ report, onPick, onFix, onDismiss }: Props) {
   return (
     <section className="checks" data-testid="checks" aria-label="Checks">
-      <h2>{report ? `Checks at ${report.width}px` : "Checking…"}</h2>
+      <h2>{report ? `Checked at ${report.width}px wide` : "Checking…"}</h2>
       {report?.error && <p style={{ color: "var(--bad)" }}>{report.error}</p>}
       {report && !report.error && !report.issues.length && <p style={{ color: "var(--ok)" }}>No problems found.</p>}
       {report?.issues.map((issue) => (
         <button key={issue.id} type="button" className="issue" onClick={() => issue.key && onPick(issue.key)}>
-          {issue.impact}: {issue.help}
+          {checkWords(issue)}
         </button>
       ))}
       {report && (

@@ -14,12 +14,15 @@ export function withTheme(spec: Spec, changes: Record<string, string>): Spec {
 
 const hex = (channel: number) => Math.round(channel).toString(16).padStart(2, "0");
 
+/** The lightest dark surface text sits on; what reads there reads on the page and on cards too. */
+const DARK_SURFACE = THEME_TOKENS_BY_NAME.ink.colors.muted;
+
 /** The same hue, moved towards white until it reads on a dark background. */
-function legibleOnDark(colour: string, background: string): string {
+function legibleOnDark(colour: string): string {
   const channels = channelsOf(colour);
   for (let mix = 0; mix < 1; mix += 0.05) {
     const lighter = `#${channels.map((c) => hex(c + (255 - c) * mix)).join("")}`;
-    if (contrastRatio(lighter, background) >= 4.5) return lighter;
+    if (contrastRatio(lighter, DARK_SURFACE) >= 4.5) return lighter;
   }
   return "#ffffff";
 }
@@ -45,12 +48,11 @@ function inMode(props: Props, mode: Mode, light = "paper"): Props {
   };
 
   if (mode === "dark") {
-    const background = THEME_TOKENS_BY_NAME.ink.colors.background;
-    return { ...kept, theme: "ink", lighttheme: theme, lightprimary: primary, primary: legibleOnDark(primary, background) };
+    return { ...kept, theme: "ink", lighttheme: theme, lightprimary: primary, primary: legibleOnDark(primary) };
   }
   const { lighttheme, lightprimary, ...rest } = kept as Props;
   // A colour picked while dark is the person's choice, so it stays.
-  const untouched = lightprimary && primary === legibleOnDark(lightprimary, tokens.colors.background);
+  const untouched = lightprimary && primary === legibleOnDark(lightprimary);
   return { ...rest, theme: lighttheme ?? light, primary: untouched ? lightprimary : primary };
 }
 

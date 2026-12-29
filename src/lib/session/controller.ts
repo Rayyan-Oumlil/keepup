@@ -63,9 +63,9 @@ const blockedText = (problems: string[]) =>
 
 /** The only words the app reads itself. Everything else is for the model. */
 const COMMANDS = [
-  ["undo", /^(undo( that)?|go back)[.!]?$/i],
-  ["redo", /^redo( that)?[.!]?$/i],
-  ["stop", /^(stop|cancel|arrête|annule)[.!]?$/i],
+  ["undo", /^(undo( that)?|go back|annule[rz]?( (ça|ca|cela))?|(retour|reviens)( en arrière)?)[.!]?$/i],
+  ["redo", /^(redo( that)?|rétabli[rs]|refaire)[.!]?$/i],
+  ["stop", /^(stop|cancel|arrêter?)[.!]?$/i],
 ] as const;
 const commandOf = (utterance: string) => COMMANDS.find(([, words]) => words.test(utterance.trim()))?.[0];
 
