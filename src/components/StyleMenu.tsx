@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "./i18n/Language";
 import { rootProps, type Spec } from "@/lib/spec/types";
 import { withTheme } from "@/lib/theme/apply";
 import { FONTS, THEME_TOKENS_BY_NAME, themeName, themeVariables } from "@/lib/theme/css";
@@ -10,12 +11,13 @@ import { Menu } from "./ui/Menu";
 type Props = { spec: Spec; onApply: (change: (current: Spec) => Spec, label: string) => void };
 
 export function StyleMenu({ spec, onApply }: Props) {
+  const t = useT();
   const props = rootProps(spec);
   const theme = themeName(props);
   const tokens = THEME_TOKENS_BY_NAME[theme];
   const corners = props.radius ?? tokens.radius;
   const primary = themeVariables(props)["--primary"];
-  const set = (name: string, value: string) => onApply((current) => withTheme(current, { [name]: value }), styleLabel(name, value));
+  const set = (name: string, value: string) => onApply((current) => withTheme(current, { [name]: value }), styleLabel(name, value, t));
 
   const fontSelect = (name: "font" | "headingfont", label: string) => (
     <label>
@@ -27,16 +29,16 @@ export function StyleMenu({ spec, onApply }: Props) {
   );
 
   return (
-    <Menu label="Style">
+    <Menu label={t("Style")}>
       <div className="form">
         <label>
-          Theme
-          <select className="field" aria-label="Theme" value={theme} onChange={(e) => set("theme", e.target.value)}>
-            {THEMES.map((t) => <option key={t} value={t}>{titled(t)}</option>)}
+          {t("Theme")}
+          <select className="field" aria-label={t("Theme")} value={theme} onChange={(e) => set("theme", e.target.value)}>
+            {THEMES.map((name) => <option key={name} value={name}>{t(titled(name))}</option>)}
           </select>
         </label>
         <label>
-          Main colour
+          {t("Main colour")}
           <input
             // Remounted when the colour changes elsewhere; "change" fires once, when the picker closes.
             key={primary}
@@ -47,13 +49,13 @@ export function StyleMenu({ spec, onApply }: Props) {
             }}
           />
         </label>
-        {fontSelect("headingfont", "Heading font")}
-        {fontSelect("font", "Text font")}
+        {fontSelect("headingfont", t("Heading font"))}
+        {fontSelect("font", t("Text font"))}
         <label>
-          Corners
+          {t("Corners")}
           <select className="field" value={corners} onChange={(e) => set("radius", e.target.value)}>
-            {!CORNERS.some(([, value]) => value === corners) && <option value={corners}>As designed</option>}
-            {CORNERS.map(([name, value]) => <option key={value} value={value}>{name}</option>)}
+            {!CORNERS.some(([, value]) => value === corners) && <option value={corners}>{t("As designed")}</option>}
+            {CORNERS.map(([name, value]) => <option key={value} value={value}>{t(name)}</option>)}
           </select>
         </label>
       </div>

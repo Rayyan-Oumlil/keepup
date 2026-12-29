@@ -21,14 +21,18 @@ describe("projectNameFrom", () => {
     ["a pricing page for a scheduling app, three plans", "Pricing page for a scheduling app"],
     ["Create me a sign-in screen for a banking app", "Sign-in screen for a banking app"],
     ["an online shop dashboard", "Online shop dashboard"],
-    ["  ", "Untitled"],
-    ["?!", "Untitled"],
+    ["  ", null],
+    ["?!", null],
   ])("turns %j into %j", (utterance, name) => {
     expect(projectNameFrom(utterance)).toBe(name);
   });
 
+  it.each([["Une page d’accueil pour mon café", "Page d’accueil pour mon café"], ["fais-moi un menu", "Menu"], ["les horaires", "Horaires"]])("reads French: %s", (utterance, name) => {
+    expect(projectNameFrom(utterance)).toBe(name);
+  });
+
   it("stays short and cuts between words", () => {
-    const name = projectNameFrom("a landing page for an extraordinarily complicated enterprise procurement platform");
+    const name = projectNameFrom("a landing page for an extraordinarily complicated enterprise procurement platform")!;
     expect(name.length).toBeLessThanOrEqual(40);
     expect(name).toBe("Landing page for an extraordinarily");
   });

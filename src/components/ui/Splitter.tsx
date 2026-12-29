@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/Language";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 
 type Props = {
@@ -18,6 +19,7 @@ const STEP = 24;
 
 /** A thin edge that can be dragged, or moved with the arrow keys. */
 export function Splitter({ label, value, className, style, onDrag, onStep, onReset }: Props) {
+  const t = useT();
   const down = (event: PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -43,7 +45,7 @@ export function Splitter({ label, value, className, style, onDrag, onStep, onRes
       aria-label={label}
       aria-valuenow={Math.round(value)}
       tabIndex={0}
-      title={`${label}. Drag, or double-click to reset.`}
+      title={t("{label}. Drag, or double-click to reset.", { label })}
       className={`splitter ${className}`}
       style={style}
       onPointerDown={down}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/Language";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/cloud/client";
 import type { AccountPrompt } from "@/lib/signUpPrompt";
@@ -16,6 +17,7 @@ const WORDS: Record<Mode, { title: string; action: string }> = {
 };
 
 export function AuthDialog({ prompt, onClose, onSignedIn }: Props) {
+  const t = useT();
   const [mode, setMode] = useState<Mode>(prompt.mode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -56,41 +58,41 @@ export function AuthDialog({ prompt, onClose, onSignedIn }: Props) {
 
   if (mailed) {
     return (
-      <Dialog title="Check your email" onClose={onClose}>
+      <Dialog title={t("Check your email")} onClose={onClose}>
         <p className="hint">
           {mode === "forgot"
-            ? `If ${email} has an account, a link to choose a new password is on its way. `
-            : `Open the link sent to ${email} to confirm your account. `}
-          It can take a minute; look in the spam folder too.
+            ? t("If {email} has an account, a link to choose a new password is on its way.", { email })
+            : t("Open the link sent to {email} to confirm your account.", { email })}{" "}
+          {t("It can take a minute; look in the spam folder too.")}
         </p>
-        <p className="hint">Nothing arrived? You may already have an account: {link("in", "sign in")}{mode === "up" && <> or {link("forgot", "reset your password")}</>}.</p>
+        <p className="hint">{t("Nothing arrived? You may already have an account:")} {link("in", t("sign in"))}{mode === "up" && <> {t("or")} {link("forgot", t("reset your password"))}</>}.</p>
       </Dialog>
     );
   }
 
   return (
-    <Dialog title={WORDS[mode].title} onClose={onClose}>
+    <Dialog title={t(WORDS[mode].title)} onClose={onClose}>
       <form onSubmit={submit} className="form">
-        {prompt.reason && <p>{prompt.reason}</p>}
-        {mode === "up" && !prompt.reason && <p className="hint">Your screens are saved and open on any device. Free.</p>}
+        {prompt.reason && <p>{t(prompt.reason)}</p>}
+        {mode === "up" && !prompt.reason && <p className="hint">{t("Your screens are saved and open on any device. Free.")}</p>}
         <label>
-          Email
+          {t("Email")}
           <input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         {mode !== "forgot" && (
           <label>
-            Password
+            {t("Password")}
             <input className="field" type="password" autoComplete={mode === "up" ? "new-password" : "current-password"} required minLength={mode === "up" ? MIN_PASSWORD : undefined} value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
         )}
-        {mode === "up" && <p className="hint">At least {MIN_PASSWORD} characters.</p>}
-        {error && <p role="alert" className="hint">{error}</p>}
+        {mode === "up" && <p className="hint">{t("At least {count} characters.", { count: MIN_PASSWORD })}</p>}
+        {error && <p role="alert" className="hint">{t(error)}</p>}
         <p className="hint">
-          {mode === "up" ? <>Already have an account? {link("in", "Sign in")}</> : <>New here? {link("up", "Create an account")}</>}
-          {mode === "in" && <> · {link("forgot", "Forgot your password?")}</>}
+          {mode === "up" ? <>{t("Already have an account?")} {link("in", t("Sign in"))}</> : <>{t("New here?")} {link("up", t("Create an account"))}</>}
+          {mode === "in" && <> · {link("forgot", t("Forgot your password?"))}</>}
         </p>
         <div className="form-actions">
-          <button type="submit" className="btn btn-solid" disabled={busy}>{WORDS[mode].action}</button>
+          <button type="submit" className="btn btn-solid" disabled={busy}>{t(WORDS[mode].action)}</button>
         </div>
       </form>
     </Dialog>

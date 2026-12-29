@@ -1,4 +1,5 @@
 import { remove, resize } from "@/lib/edit/element";
+import type { Translate } from "@/lib/i18n/translate";
 import { isEmptySpec, type Spec } from "@/lib/spec/types";
 import { withTheme } from "@/lib/theme/apply";
 import { quickStyles } from "@/lib/theme/quick";
@@ -19,20 +20,19 @@ type Options = {
   spec: Spec;
   picked: readonly string[];
   submit: (text: string) => void;
+  t: Translate;
   apply: (change: Spec | ((current: Spec) => Spec), label: string) => void;
 };
 
-const ADD_PAGE = "Add a page";
-
 /** The one-press suggestions that fit what is on screen and what is picked. */
-export function chipsFor({ spec, picked, submit, apply }: Options): Chip[] {
-  if (isEmptySpec(spec)) return STARTERS.map((label) => ({ label, run: () => submit(label) }));
+export function chipsFor({ spec, picked, submit, apply, t }: Options): Chip[] {
+  if (isEmptySpec(spec)) return STARTERS.map((text) => t(text)).map((label) => ({ label, run: () => submit(label) }));
   if (picked.length) {
     return (picked.length > 1 ? SEVERAL : ONE).map(([label, change]) => ({
-      label,
-      run: () => apply((current) => picked.reduce(change, current), label),
+      label: t(label),
+      run: () => apply((current) => picked.reduce(change, current), t(label)),
     }));
   }
-  const styles = quickStyles(spec).map(({ label, changes }) => ({ label, run: () => apply(withTheme(spec, changes), label) }));
-  return [...styles, { label: ADD_PAGE, run: () => submit("Add the next page this site needs, linked from the navigation") }];
+  const styles = quickStyles(spec).map(({ label, changes }) => ({ label: t(label), run: () => apply(withTheme(spec, changes), t(label)) }));
+  return [...styles, { label: t("Add a page"), run: () => submit(t("Add the next page this site needs, linked from the navigation")) }];
 }

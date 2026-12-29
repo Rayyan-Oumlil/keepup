@@ -1,3 +1,4 @@
+import { useT } from "../i18n/Language";
 import type { ReactNode } from "react";
 
 const icon = (paths: ReactNode, size = 18) => (
@@ -25,6 +26,7 @@ const LogoMark = () => (
 );
 
 export function Logo({ onClick }: { onClick?: () => void }) {
+  const t = useT();
   const inside = (
     <>
       <LogoMark />
@@ -32,7 +34,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
     </>
   );
   return onClick ? (
-    <button type="button" className="logo" onClick={onClick} aria-label="Keepup home">{inside}</button>
+    <button type="button" className="logo" onClick={onClick} aria-label={t("Keepup home")}>{inside}</button>
   ) : (
     <span className="logo">{inside}</span>
   );

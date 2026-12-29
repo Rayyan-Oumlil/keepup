@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Language } from "@/lib/i18n/translate";
+import { useLanguage } from "./i18n/Language";
 import type { DraftEvent } from "@/lib/voice/draft";
 
 const PAUSE_MS = 450;
+const SPOKEN: Record<Language, string> = { en: "en-CA", fr: "fr-CA" };
 
 type Result = ArrayLike<{ transcript: string }> & { isFinal: boolean };
 
@@ -30,6 +33,7 @@ export function useSpeech(onEvent: (event: DraftEvent) => void, onError: (messag
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState("");
+  const language = useLanguage();
   const active = useRef<Recognition | null>(null);
   // Speech outlives the render that started it: always call what is current now.
   const handlers = useRef({ onEvent, onError });
@@ -48,7 +52,8 @@ export function useSpeech(onEvent: (event: DraftEvent) => void, onError: (messag
     const recognition = new Class();
     recognition.continuous = false;
     recognition.interimResults = true;
-    recognition.lang = navigator.language;
+    // The browser knows the accent, unless the visitor reads Keepup in another language.
+    recognition.lang = navigator.language.startsWith(language) ? navigator.language : SPOKEN[language];
     let timer: ReturnType<typeof setTimeout> | undefined;
     let finished = false;
 
@@ -81,7 +86,7 @@ export function useSpeech(onEvent: (event: DraftEvent) => void, onError: (messag
     active.current = recognition;
     setListening(true);
     recognition.start();
-  }, []);
+  }, [language]);
 
   return { supported, listening, transcript, toggle };
 }

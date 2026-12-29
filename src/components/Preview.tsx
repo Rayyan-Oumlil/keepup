@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "./i18n/Language";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { linkedPage, pageView, shownPage } from "@/lib/spec/pages";
 import { isEmptySpec, rootProps, type Spec } from "@/lib/spec/types";
@@ -48,6 +49,7 @@ type Props = {
 };
 
 export function Preview(props: Props) {
+  const t = useT();
   const { spec: whole, page: wanted, viewport, custom, onWidth, selected, pins, interactive, draft, working, follow, checkRun, empty, covered } = props;
   const pane = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -131,7 +133,7 @@ export function Preview(props: Props) {
   };
   const edge = (side: "left" | "right") => (
     <Splitter
-      label={`Screen width, ${side} edge`}
+      label={side === "left" ? t("Screen width, left edge") : t("Screen width, right edge")}
       value={width}
       className="splitter-screen"
       style={{ left: side === "left" ? left - EDGE : left + shown }}
@@ -145,7 +147,7 @@ export function Preview(props: Props) {
     <div ref={pane} data-testid="canvas" data-working={working} inert={covered} style={{ position: "absolute", inset: 0, overflow: "clip", overflowClipMargin: 24 }}>
       <iframe
         ref={frame}
-        title="Preview"
+        title={t("Preview")}
         data-testid="preview"
         className="frame"
         data-empty={isEmptySpec(spec)}

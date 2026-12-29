@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "./i18n/Language";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/server/projects";
 import type { PublicSettings } from "@/lib/server/settings";
@@ -93,6 +94,7 @@ function useRoute(initialId: string | null, onError: (message: string) => void) 
 }
 
 export function App({ initialSettings, problem, initialId }: Props) {
+  const t = useT();
   const [settings, setSettings] = useState(initialSettings);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [error, setError] = useState(problem);
@@ -163,8 +165,8 @@ export function App({ initialSettings, problem, initialId }: Props) {
     <>
       {error && (
         <p role="alert" className="banner">
-          <span>{error}</span>
-          <button type="button" className="btn" onClick={() => setError(null)}>Dismiss</button>
+          <span>{t(error)}</span>
+          <button type="button" className="btn" onClick={() => setError(null)}>{t("Dismiss")}</button>
         </p>
       )}
       {open ? (
@@ -189,13 +191,13 @@ export function App({ initialSettings, problem, initialId }: Props) {
           }
         />
       ) : loading ? (
-        <p role="status" style={{ padding: 24 }}>Opening…</p>
+        <p role="status" style={{ padding: 24 }}>{t("Opening…")}</p>
       ) : (
         <Home
           settings={settings}
           busy={busy}
-          onCreate={(text, images, versions) => create(projectNameFrom(text), { text, images, versions })}
-          onImport={(spec) => create("Imported screen", { spec })}
+          onCreate={(text, images, versions) => create(projectNameFrom(text) ?? t("Untitled"), { text, images, versions })}
+          onImport={(spec) => create(t("Imported screen"), { spec })}
           onOpen={visit}
           onOpenSettings={() => setSettingsOpen(true)}
           onError={setError}

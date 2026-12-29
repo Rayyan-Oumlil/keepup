@@ -1,4 +1,5 @@
 // The model reads the sentence. The code only says what was pointed at, and keeps its guarantees.
+import { translator } from "@/lib/i18n/translate";
 import { describe, expect, it } from "vitest";
 import { chipsFor } from "@/components/studio/chips";
 import { createDocumentStream } from "@/lib/html/stream";
@@ -162,7 +163,7 @@ describe("one-press changes need no model", () => {
   const press = (label: string, picked: string[]) => {
     const { session, sent, spec } = recording();
     picked.forEach((key, i) => session.select(key, i > 0));
-    const chips = chipsFor({ spec: spec(), picked, submit: (t) => void session.submit(t), apply: session.apply });
+    const chips = chipsFor({ spec: spec(), picked, submit: (t) => void session.submit(t), apply: session.apply, t: translator("en") });
     chips.find((c) => c.label === label)!.run();
     return { session, sent, spec };
   };
@@ -185,7 +186,7 @@ describe("one-press changes need no model", () => {
     const huge = build('<main><p class="text-8xl px-16">Big</p></main>');
     const session = createSession({ fetcher: async () => new Response(""), initial: huge });
     const key = findKey(huge, "p");
-    chipsFor({ spec: huge, picked: [key], submit: () => {}, apply: session.apply }).find((c) => c.label === "Bigger")!.run();
+    chipsFor({ spec: huge, picked: [key], submit: () => {}, apply: session.apply, t: translator("en") }).find((c) => c.label === "Bigger")!.run();
     expect(session.getState().history.nodes).toHaveLength(1);
   });
 });

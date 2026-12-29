@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/Language";
 import { isPublicSite } from "@/lib/publicSite";
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { ReferenceImage } from "@/lib/session/request";
@@ -16,13 +17,14 @@ type Props = {
 };
 
 export function PromptBox({ busy, onCreate, onError }: Props) {
+  const t = useT();
   const [text, setText] = useState("");
   const { images, attach, paste, remove, clear } = useAttachments(onError);
   const [versions, setVersions] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
 
   const create = (spoken?: string) => {
-    const request = (spoken ?? text).trim() || (images.length ? "Build the screen in this picture" : "");
+    const request = (spoken ?? text).trim() || (images.length ? t("Build the screen in this picture") : "");
     if (!request) return field.current?.focus();
     onCreate(request, images.length ? images : undefined, versions);
     clear();
@@ -48,12 +50,12 @@ export function PromptBox({ busy, onCreate, onError }: Props) {
         <textarea
           id="ask"
           ref={field}
-          aria-label="Describe the screen you want"
+          aria-label={t("Describe the screen you want")}
           rows={2}
           maxLength={4000}
           value={speech.listening ? speech.transcript : text}
           readOnly={speech.listening}
-          placeholder={speech.listening ? "Listening…" : "Describe the screen you want"}
+          placeholder={speech.listening ? t("Listening…") : t("Describe the screen you want")}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={enter}
           onPaste={paste}
@@ -61,24 +63,24 @@ export function PromptBox({ busy, onCreate, onError }: Props) {
         <PictureList images={images} onRemove={remove} />
         <div className="prompt-row">
           <PictureButton onFiles={attach} />
-          <label className="choice" title={isPublicSite() ? "Counts as three changes" : undefined}>
+          <label className="choice" title={isPublicSite() ? t("Counts as three changes") : undefined}>
             <input type="checkbox" checked={versions} onChange={(e) => setVersions(e.target.checked)} />
-            Three versions
+            {t("Three versions")}
           </label>
-          <span className="status" role="status">{speech.listening ? "Listening…" : ""}</span>
+          <span className="status" role="status">{speech.listening ? t("Listening…") : ""}</span>
           <span className="prompt-end">
             <button
               type="button"
               className="mic"
-              aria-label="Say it out loud"
+              aria-label={t("Say it out loud")}
               aria-pressed={speech.listening}
               disabled={!speech.supported}
-              title={speech.supported ? "Your browser may send audio to its speech service." : "This browser has no speech recognition"}
+              title={speech.supported ? t("Your browser may send audio to its speech service.") : t("This browser has no speech recognition")}
               onClick={speech.toggle}
             >
               <MicIcon />
             </button>
-            <button type="submit" className="btn btn-solid" disabled={busy}>{busy ? "Opening…" : "Create"}</button>
+            <button type="submit" className="btn btn-solid" disabled={busy}>{busy ? t("Opening…") : t("Create")}</button>
           </span>
         </div>
       </form>

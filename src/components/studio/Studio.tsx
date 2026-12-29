@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/Language";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { canRedo, canUndo, currentSpec } from "@/lib/history/tree";
 import type { Project } from "@/lib/server/projects";
@@ -56,8 +57,9 @@ const RAIL_PADDING = 14;
 const CONFLICT: Message = { kind: "error", text: "This project was changed in another window. Reload to get the latest version; edits made here are not being saved." };
 
 export function Studio({ project, settings, start, onHome, onRename, onDelete, onOpenSettings }: Props) {
+  const t = useT();
   const { session, state } = useSession(project.history);
-  const { versions, draw, again, pick, stop } = useVersions(session);
+  const { versions, draw, again, pick, stop } = useVersions(session, t);
   const saveState = useAutosave(project, session);
   const [viewport, setViewport] = useState<Viewport>("desktop");
   const [tab, setTab] = useState<Tab>("preview");
@@ -110,12 +112,12 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
     if (!start || started.current) return;
     const timer = setTimeout(() => {
       started.current = true;
-      if ("spec" in start) session.apply(start.spec, "Imported HTML");
+      if ("spec" in start) session.apply(start.spec, t("Imported HTML"));
       else if (start.versions) draw(start);
       else submit(start.text, start.images);
     });
     return () => clearTimeout(timer);
-  }, [start, session, submit, draw]);
+  }, [start, session, submit, draw, t]);
 
   const runCheck = () => {
     session.select(null);
@@ -128,7 +130,7 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
     if (!report) return;
     session.select(null);
     const problems = report.issues.map((i) => i.help).join("; ");
-    submit(`Fix these problems across the page without changing its content or look otherwise (checked at ${report.width}px wide): ${problems}`);
+    submit(t("Fix these problems across the page without changing its content or look otherwise (checked at {width}px wide): {problems}", { width: report.width, problems }));
   };
 
   const notice = saveState === "conflict" ? CONFLICT : (message ?? state.notice);
@@ -154,12 +156,12 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
         onTry={() => (setTrying(!trying), setTab("preview"), session.select(null))}
         canCheck={!isEmptySpec(committed) && !state.working}
         onCheck={runCheck}
-        model={modelLabel(settings)}
+        model={t(modelLabel(settings))}
         onOpenSettings={onOpenSettings}
       >
         <StyleMenu spec={committed} onApply={session.apply} />
         {isPublicSite() && (
-          <button type="button" className="btn" disabled={isEmptySpec(committed)} onClick={() => setSharing(true)}>Share</button>
+          <button type="button" className="btn" disabled={isEmptySpec(committed)} onClick={() => setSharing(true)}>{t("Share")}</button>
         )}
         <ExportMenu
           spec={committed}
@@ -177,7 +179,7 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
         <main className="stage">
           <h1 className="sr-only">{project.name}</h1>
           <Splitter
-            label="History width"
+            label={t("History width")}
             value={rail ?? RAIL.normal}
             className="splitter-rail"
             onDrag={(clientX) => setRail(railWidth(clientX - (body.current?.getBoundingClientRect().left ?? 0) - RAIL_PADDING))}
@@ -219,8 +221,8 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
               <Dock
                 notice={notice}
                 onRetry={retry ? () => submit(retry.text, retry.images) : null}
-                chips={state.working || speech.listening ? [] : chipsFor({ spec: committed, picked: pins, submit, apply: session.apply })}
-                targets={pins.map((key) => ({ key, label: describeElement(spec, key) ?? key }))}
+                chips={state.working || speech.listening ? [] : chipsFor({ spec: committed, picked: pins, submit, apply: session.apply, t })}
+                targets={pins.map((key) => ({ key, label: describeElement(spec, key, t) ?? key }))}
                 onUnpin={(key) => session.select(key, true)}
                 pinMode={isEmptySpec(spec) || state.working ? null : pinMode}
                 empty={isEmptySpec(spec)}
@@ -241,7 +243,7 @@ export function Studio({ project, settings, start, onHome, onRename, onDelete, o
       </div>
       {sharing && <ShareDialog projectId={project.id} name={project.name} spec={committed} onClose={() => setSharing(false)} />}
       {importing && (
-        <ImportDialog base={committed} onClose={() => setImporting(false)} onImport={(next) => (session.apply(next, "Imported HTML"), setImporting(false))} />
+        <ImportDialog base={committed} onClose={() => setImporting(false)} onImport={(next) => (session.apply(next, t("Imported HTML")), setImporting(false))} />
       )}
     </div>
   );

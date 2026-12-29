@@ -14,7 +14,7 @@ const NAMES: Record<string, string> = {
 export const titled = (value: string): string =>
   value.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 
-export function styleLabel(name: string, value: string): string {
+export function styleLabel(name: string, value: string, t: (text: string) => string = String): string {
   const corner = name === "radius" ? CORNERS.find(([, size]) => size === value)?.[0] : undefined;
-  return `${NAMES[name] ?? titled(name)}: ${corner ?? titled(value)}`;
+  return `${t(NAMES[name] ?? titled(name))}: ${t(corner ?? titled(value))}`;
 }

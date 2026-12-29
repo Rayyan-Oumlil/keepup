@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "./i18n/Language";
 import { useState, type FormEvent } from "react";
 import { createDocumentStream } from "@/lib/html/stream";
 import { finalizeSpec } from "@/lib/spec/graph";
@@ -19,6 +20,7 @@ function importHtml(base: Spec, html: string): Spec | null {
 }
 
 export function ImportDialog({ base, onImport, onClose }: Props) {
+  const t = useT();
   const [html, setHtml] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -30,13 +32,13 @@ export function ImportDialog({ base, onImport, onClose }: Props) {
   };
 
   return (
-    <Dialog title="Import HTML" onClose={onClose}>
+    <Dialog title={t("Import HTML")} onClose={onClose}>
       <form onSubmit={submit} className="form">
-        <p className="hint">Paste HTML with Tailwind classes. {isEmptySpec(base) ? "It becomes a new screen." : "It replaces this screen; undo brings it back."} Scripts and styles are removed.</p>
+        <p className="hint">{t("Paste HTML with Tailwind classes.")} {isEmptySpec(base) ? t("It becomes a new screen.") : t("It replaces this screen; undo brings it back.")} {t("Scripts and styles are removed.")}</p>
         <textarea className="field" aria-label="HTML" rows={12} required value={html} onChange={(e) => setHtml(e.target.value)} />
-        {problem && <p role="status" className="hint" style={{ color: "var(--bad)" }}>{problem}</p>}
+        {problem && <p role="status" className="hint" style={{ color: "var(--bad)" }}>{t(problem)}</p>}
         <div className="form-actions">
-          <button type="submit" className="btn btn-solid">Import</button>
+          <button type="submit" className="btn btn-solid">{t("Import")}</button>
         </div>
       </form>
     </Dialog>

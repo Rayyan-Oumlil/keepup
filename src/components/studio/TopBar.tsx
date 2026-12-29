@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/Language";
 import { isPublicSite } from "@/lib/publicSite";
 import { useState, type ReactNode } from "react";
 import type { SaveState } from "@/lib/session/autosave";
@@ -43,41 +44,42 @@ type Props = {
 };
 
 export function TopBar(props: Props) {
+  const t = useT();
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
   const bad = props.saveState === "failed" || props.saveState === "conflict";
 
   return (
     <header className="bar">
       <Logo onClick={props.onHome} />
-      <button type="button" className="btn bar-wide" onClick={props.onHome}>New screen</button>
+      <button type="button" className="btn bar-wide" onClick={props.onHome}>{t("New screen")}</button>
       <div className="project">
-        <button type="button" data-testid="project-name" title="Rename" onClick={() => setDialog("rename")}>{props.name}</button>
-        <small data-testid="save-state" data-bad={bad}>{SAVE_WORDS[props.saveState]}</small>
+        <button type="button" data-testid="project-name" title={t("Rename")} onClick={() => setDialog("rename")}>{props.name}</button>
+        <small data-testid="save-state" data-bad={bad}>{t(SAVE_WORDS[props.saveState])}</small>
       </div>
-      <Menu label={<MoreIcon />} name="Screen options" square>
-        <button type="button" className="btn" onClick={() => setDialog("rename")}>Rename</button>
-        <button type="button" className="btn" onClick={() => setDialog("delete")}>Delete</button>
-        {!isPublicSite() && <button type="button" className="btn bar-narrow" onClick={props.onOpenSettings}>Settings</button>}
+      <Menu label={<MoreIcon />} name={t("Screen options")} square>
+        <button type="button" className="btn" onClick={() => setDialog("rename")}>{t("Rename")}</button>
+        <button type="button" className="btn" onClick={() => setDialog("delete")}>{t("Delete")}</button>
+        {!isPublicSite() && <button type="button" className="btn bar-narrow" onClick={props.onOpenSettings}>{t("Settings")}</button>}
       </Menu>
       <span className="spacer" />
-      <div className="seg bar-wide" role="group" aria-label="Preview width">
+      <div className="seg bar-wide" role="group" aria-label={t("Preview width")}>
         {VIEWPORTS.map(({ name, Icon }) => (
-          <button key={name} type="button" aria-label={name} title={name} aria-pressed={props.viewport === name} onClick={() => props.onViewport(name)}>
+          <button key={name} type="button" aria-label={t(name)} title={t(name)} aria-pressed={props.viewport === name} onClick={() => props.onViewport(name)}>
             <Icon />
           </button>
         ))}
       </div>
-      <button type="button" className="btn btn-square" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!props.canUndo} onClick={props.onUndo}><UndoIcon /></button>
-      <button type="button" className="btn btn-square" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!props.canRedo} onClick={props.onRedo}><RedoIcon /></button>
-      <div className="seg" role="group" aria-label="View">
-        <button type="button" aria-pressed={props.tab === "preview"} onClick={() => props.onTab("preview")}>Preview</button>
-        <button type="button" aria-pressed={props.tab === "code"} onClick={() => props.onTab("code")}>Code</button>
+      <button type="button" className="btn btn-square" aria-label={t("Undo")} title={t("Undo (Ctrl+Z)")} disabled={!props.canUndo} onClick={props.onUndo}><UndoIcon /></button>
+      <button type="button" className="btn btn-square" aria-label={t("Redo")} title={t("Redo (Ctrl+Shift+Z)")} disabled={!props.canRedo} onClick={props.onRedo}><RedoIcon /></button>
+      <div className="seg" role="group" aria-label={t("View")}>
+        <button type="button" aria-pressed={props.tab === "preview"} onClick={() => props.onTab("preview")}>{t("Preview")}</button>
+        <button type="button" aria-pressed={props.tab === "code"} onClick={() => props.onTab("code")}>{t("Code")}</button>
       </div>
-      <button type="button" className="btn" aria-pressed={props.trying} onClick={props.onTry}>Try it</button>
-      <button type="button" className="btn" disabled={!props.canCheck} onClick={props.onCheck}>Check</button>
+      <button type="button" className="btn" aria-pressed={props.trying} onClick={props.onTry}>{t("Try it")}</button>
+      <button type="button" className="btn" disabled={!props.canCheck} onClick={props.onCheck}>{t("Check")}</button>
       <div className="bar-end">
         {props.children}
-        {!isPublicSite() && <button type="button" className="btn bar-wide" data-testid="model" title="Settings" onClick={props.onOpenSettings}>{props.model}</button>}
+        {!isPublicSite() && <button type="button" className="btn bar-wide" data-testid="model" title={t("Settings")} onClick={props.onOpenSettings}>{props.model}</button>}
       </div>
       {dialog === "rename" && <RenameDialog name={props.name} onRename={props.onRename} onClose={() => setDialog(null)} />}
       {dialog === "delete" && <DeleteDialog name={props.name} onDelete={props.onDelete} onClose={() => setDialog(null)} />}

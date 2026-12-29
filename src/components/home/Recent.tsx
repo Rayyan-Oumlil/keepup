@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage, useT } from "../i18n/Language";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { RecentProject } from "@/lib/server/projects";
 import { deleteJson, getJson } from "../api";
@@ -9,7 +10,6 @@ import { DeleteDialog } from "../ui/NameDialog";
 import { Thumbnail } from "./Thumbnail";
 
 const SHOWN = 6;
-const when = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
 type Props = { /** Where the screens are kept, when that is worth saying. */ hint: ReactNode; onOpen: (id: string) => void; onError: (message: string) => void };
 
@@ -31,6 +31,8 @@ function useRecent(onError: (message: string) => void) {
 }
 
 export function Recent({ hint, onOpen, onError }: Props) {
+  const t = useT();
+  const when = new Intl.DateTimeFormat(useLanguage(), { month: "short", day: "numeric" });
   const { projects, reload } = useRecent(onError);
   const [all, setAll] = useState(false);
   const [deleting, setDeleting] = useState<RecentProject | null>(null);
@@ -41,21 +43,21 @@ export function Recent({ hint, onOpen, onError }: Props) {
   if (!projects.length) return null;
   return (
     <section className="section" aria-labelledby="recent-title" style={{ paddingTop: 16, paddingBottom: 64 }}>
-      <h2 id="recent-title" className="display">Your screens</h2>
+      <h2 id="recent-title" className="display">{t("Your screens")}</h2>
       {hint && <p className="fine" style={{ margin: 0 }}>{hint}</p>}
       <div className="grid grid-center">
         {(all ? projects : projects.slice(0, SHOWN)).map((project) => (
           <article key={project.id} className="card" data-testid="recent">
             <div style={{ position: "relative", borderRadius: 12 }}>
-              <Thumbnail spec={project.spec} title={`Picture of ${project.name}`} />
-              <button type="button" className="recent-open" aria-label={`Open ${project.name}`} onClick={() => onOpen(project.id)} />
+              <Thumbnail spec={project.spec} title={t("Picture of {name}", { name: project.name })} />
+              <button type="button" className="recent-open" aria-label={t("Open {name}", { name: project.name })} onClick={() => onOpen(project.id)} />
             </div>
             <div className="recent-foot">
               <span>
                 <b>{project.name}</b>
-                <small>{when.format(new Date(project.updatedAt))} · {project.steps} {project.steps === 1 ? "step" : "steps"}</small>
+                <small>{when.format(new Date(project.updatedAt))} · {t(project.steps === 1 ? "{count} step" : "{count} steps", { count: project.steps })}</small>
               </span>
-              <button type="button" className="btn btn-square" aria-label={`Delete ${project.name}`} onClick={() => setDeleting(project)}>
+              <button type="button" className="btn btn-square" aria-label={t("Delete {name}", { name: project.name })} onClick={() => setDeleting(project)}>
                 <CloseIcon />
               </button>
             </div>
@@ -63,7 +65,7 @@ export function Recent({ hint, onOpen, onError }: Props) {
         ))}
       </div>
       {projects.length > SHOWN && (
-        <button type="button" className="btn" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${projects.length}`}</button>
+        <button type="button" className="btn" onClick={() => setAll(!all)}>{all ? t("Show fewer") : t("Show all {count}", { count: projects.length })}</button>
       )}
       {deleting && <DeleteDialog name={deleting.name} onDelete={() => remove(deleting.id)} onClose={() => setDeleting(null)} />}
     </section>

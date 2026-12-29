@@ -1,3 +1,4 @@
+import { useT } from "../i18n/Language";
 import { isPublicSite } from "@/lib/publicSite";
 import type { History, HistoryNode } from "@/lib/history/tree";
 import type { TurnStats } from "@/lib/session/controller";
@@ -34,11 +35,12 @@ const seconds = (value: number | null) => (value === null ? "n/a" : `${(value / 
 type Props = { history: History; lastTurn: TurnStats | null; onGoto: (id: number) => void };
 
 export function HistoryRail({ history, lastTurn, onGoto }: Props) {
+  const t = useT();
   return (
-    <aside className="rail" aria-label="History">
-      <h2><span>History</span><span>{history.nodes.length - 1}</span></h2>
+    <aside className="rail" aria-label={t("History")}>
+      <h2><span>{t("History")}</span><span>{history.nodes.length - 1}</span></h2>
       <ol className="takes" data-testid="history">
-        {[...history.nodes].reverse().map((node) => (
+        {[...history.nodes].reverse().map((node) => ({ ...node, label: node.parent === null ? t(node.label) : node.label })).map((node) => (
           <li key={node.id} style={{ paddingLeft: Math.min(depthOf(history, node.id), 4) * 12 }}>
             <button type="button" className="take" aria-pressed={node.id === history.current} title={node.label} onClick={() => onGoto(node.id)}>
               <Glyph node={node} />
@@ -50,9 +52,9 @@ export function HistoryRail({ history, lastTurn, onGoto }: Props) {
       <dl className="stats" data-testid="stats">
         {lastTurn && !isPublicSite() && (
           <>
-            <dt>Handled by</dt><dd>{lastTurn.model ?? "model"}</dd>
-            <dt>First change</dt><dd>{seconds(lastTurn.firstPatchMs)}</dd>
-            <dt>Total</dt><dd>{seconds(lastTurn.totalMs)}</dd>
+            <dt>{t("Handled by")}</dt><dd>{lastTurn.model ?? t("model")}</dd>
+            <dt>{t("First change")}</dt><dd>{seconds(lastTurn.firstPatchMs)}</dd>
+            <dt>{t("Total")}</dt><dd>{seconds(lastTurn.totalMs)}</dd>
           </>
         )}
       </dl>

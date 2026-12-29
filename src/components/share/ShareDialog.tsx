@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/Language";
 import { useState } from "react";
 import type { ShareRef } from "@/lib/server/shares";
 import type { Spec } from "@/lib/spec/types";
@@ -12,6 +13,7 @@ const slot = (projectId: string) => `keepup:share:${projectId}`;
 const kept = (projectId: string): ShareRef | null => JSON.parse(window.localStorage.getItem(slot(projectId)) ?? "null");
 
 export function ShareDialog({ projectId, name, spec, onClose }: Props) {
+  const t = useT();
   const [share, setShare] = useState(() => kept(projectId));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "info" | "error"; text: string } | null>(null);
@@ -33,40 +35,40 @@ export function ShareDialog({ projectId, name, spec, onClose }: Props) {
       const { share: saved } = await postJson<{ share: ShareRef }>("/api/share", { name, spec, share: share ?? undefined });
       window.localStorage.setItem(slot(projectId), JSON.stringify(saved));
       setShare(saved);
-      return share ? "The link now shows this version." : "Your link is ready.";
+      return share ? t("The link now shows this version.") : t("Your link is ready.");
     });
   const copy = () =>
     run(async () => {
       await navigator.clipboard.writeText(link!);
-      return "Link copied.";
+      return t("Link copied.");
     });
   const remove = () =>
     run(async () => {
       await deleteJson("/api/share", share);
       window.localStorage.removeItem(slot(projectId));
       setShare(null);
-      return "The link no longer works.";
+      return t("The link no longer works.");
     });
 
   return (
-    <Dialog title="Share this screen" onClose={onClose}>
-      <p className="hint">Anyone with the link can look at the screen. They cannot change it, and they do not see your history.</p>
+    <Dialog title={t("Share this screen")} onClose={onClose}>
+      <p className="hint">{t("Anyone with the link can look at the screen. They cannot change it, and they do not see your history.")}</p>
       {link ? (
         <>
           <div className="share-link">
-            <input className="field" readOnly aria-label="Link" value={link} onFocus={(e) => e.target.select()} />
-            <button type="button" className="btn btn-solid" onClick={copy}>Copy</button>
+            <input className="field" readOnly aria-label={t("Link")} value={link} onFocus={(e) => e.target.select()} />
+            <button type="button" className="btn btn-solid" onClick={copy}>{t("Copy")}</button>
           </div>
-          <p className="hint">The link keeps showing the version you shared. Update it to show your latest changes.</p>
+          <p className="hint">{t("The link keeps showing the version you shared. Update it to show your latest changes.")}</p>
           <div className="share-actions">
-            <button type="button" className="btn" disabled={busy} onClick={save}>Update the link</button>
-            <button type="button" className="btn" disabled={busy} onClick={remove}>Stop sharing</button>
+            <button type="button" className="btn" disabled={busy} onClick={save}>{t("Update the link")}</button>
+            <button type="button" className="btn" disabled={busy} onClick={remove}>{t("Stop sharing")}</button>
           </div>
         </>
       ) : (
-        <button type="button" className="btn btn-solid" disabled={busy} onClick={save}>{busy ? "Creating…" : "Create a link"}</button>
+        <button type="button" className="btn btn-solid" disabled={busy} onClick={save}>{busy ? t("Creating…") : t("Create a link")}</button>
       )}
-      <p role="status" className="versions-note" data-kind={message?.kind}>{message?.text}</p>
+      <p role="status" className="versions-note" data-kind={message?.kind}>{message && t(message.text)}</p>
     </Dialog>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "./i18n/Language";
 import { useState, type FormEvent } from "react";
 import { PROVIDER_NAMES, PROVIDERS, type ProviderName } from "@/lib/model/providers";
 import type { PublicSettings } from "@/lib/server/settings";
@@ -16,6 +17,7 @@ const defaults = (provider: ProviderName) => ({
 });
 
 export function SettingsDialog({ settings, onSaved, onClose }: Props) {
+  const t = useT();
   const [provider, setProvider] = useState<ProviderName>(settings?.provider ?? "claude-code");
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState(settings?.baseUrl ?? "http://127.0.0.1:11434/v1");
@@ -37,15 +39,15 @@ export function SettingsDialog({ settings, onSaved, onClose }: Props) {
   };
 
   const test = async () => {
-    setStatus({ kind: "busy", text: "Checking…" });
+    setStatus({ kind: "busy", text: t("Checking…") });
     try {
       const { models: list } = await postJson<{ models: string[] }>("/api/settings/test", target);
       setAvailable(list);
       const missing = Object.values(models).filter((m) => list.length && !list.includes(m));
       setStatus(
         missing.length
-          ? { kind: "error", text: `The key works, but it has no access to: ${[...new Set(missing)].join(", ")}. Pick from the list.` }
-          : { kind: "ok", text: `Connection works. ${list.length} models available.` },
+          ? { kind: "error", text: t("The key works, but it has no access to: {models}. Pick from the list.", { models: [...new Set(missing)].join(", ") }) }
+          : { kind: "ok", text: t("Connection works. {count} models available.", { count: list.length }) },
       );
     } catch (error) {
       setStatus({ kind: "error", text: (error as Error).message });
@@ -74,60 +76,59 @@ export function SettingsDialog({ settings, onSaved, onClose }: Props) {
   );
 
   return (
-    <Dialog title="Settings" onClose={onClose}>
+    <Dialog title={t("Settings")} onClose={onClose}>
       <form onSubmit={save} className="form">
         <label>
-          Provider
+          {t("Provider")}
           <select className="field" value={provider} onChange={(e) => change(e.target.value as ProviderName)}>
             {PROVIDER_NAMES.map((name) => <option key={name} value={name}>{PROVIDERS[name].label}</option>)}
           </select>
         </label>
         {provider === "custom" && (
           <label>
-            Server address
+            {t("Server address")}
             <input className="field" required value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
           </label>
         )}
         {provider === "claude-code" && (
           <p className="hint">
-            Uses the Claude Code sign-in on this computer. No key. Every screen and edit counts against your plan’s usage
-            limits, which you share with your coding. For your own use only.
+            {t("Uses the Claude Code sign-in on this computer. No key. Every screen and edit counts against your plan’s usage limits, which you share with your coding. For your own use only.")}
           </p>
         )}
         {provider !== "demo" && (
           <>
             {provider !== "claude-code" && (
               <label>
-                API key
+                {t("API key")}
                 <input
                   className="field"
                   type="password"
                   autoComplete="off"
                   value={apiKey}
                   required={info.needsKey && !hasSavedKey}
-                  placeholder={hasSavedKey ? `Saved${settings.keyHint ? `, ends in ${settings.keyHint}` : ""}` : "Paste your key"}
+                  placeholder={hasSavedKey ? (settings.keyHint ? t("Saved, ends in {hint}", { hint: settings.keyHint }) : t("Saved")) : t("Paste your key")}
                   onChange={(e) => setApiKey(e.target.value)}
                 />
               </label>
             )}
             {info.keyUrl && (
               <p className="hint">
-                Get a key at <a href={info.keyUrl} target="_blank" rel="noreferrer">{info.keyUrl}</a>. It is stored in data/settings.json on this computer.
+                {t("Get a key at")} <a href={info.keyUrl} target="_blank" rel="noreferrer">{info.keyUrl}</a>. {t("It is stored in data/settings.json on this computer.")}
               </p>
             )}
-            {modelField("designModel", "Model for new screens")}
-            {modelField("editModel", "Model for edits")}
+            {modelField("designModel", t("Model for new screens"))}
+            {modelField("editModel", t("Model for edits"))}
             <datalist id="kp-models">{available.map((m) => <option key={m} value={m} />)}</datalist>
           </>
         )}
         <label>
-          Project folder for “Write to folder” (optional)
+          {t("Project folder for “Write to folder” (optional)")}
           <input className="field" value={exportDir} placeholder="C:\path\to\your-app\src\components" onChange={(e) => setExportDir(e.target.value)} />
         </label>
-        {status && <p role="status" className="hint" style={{ color: status.kind === "error" ? "var(--bad)" : "var(--ok)" }}>{status.text}</p>}
+        {status && <p role="status" className="hint" style={{ color: status.kind === "error" ? "var(--bad)" : "var(--ok)" }}>{t(status.text)}</p>}
         <div className="form-actions">
-          {provider !== "demo" && <button type="button" className="btn" onClick={test} disabled={status?.kind === "busy"}>Test connection</button>}
-          <button type="submit" className="btn btn-solid">Save</button>
+          {provider !== "demo" && <button type="button" className="btn" onClick={test} disabled={status?.kind === "busy"}>{t("Test connection")}</button>}
+          <button type="submit" className="btn btn-solid">{t("Save")}</button>
         </div>
       </form>
     </Dialog>

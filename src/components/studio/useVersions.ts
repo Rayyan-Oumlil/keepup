@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Translate } from "@/lib/i18n/translate";
 import type { Session } from "@/lib/session/controller";
 import { drawVersions, type Asked, type Version } from "@/lib/session/versions";
 import { isEmptySpec } from "@/lib/spec/types";
@@ -15,7 +16,7 @@ type Versions = {
   stop: () => void;
 };
 
-export function useVersions(session: Session): Versions {
+export function useVersions(session: Session, t: Translate): Versions {
   const [versions, setVersions] = useState<Version[] | null>(null);
   const asked = useRef<Asked>({ text: "" });
   const running = useRef<AbortController | null>(null);
@@ -46,7 +47,7 @@ export function useVersions(session: Session): Versions {
     const { text } = asked.current;
     versions?.forEach(({ spec, error }, i) => {
       if (i === index || error || isEmptySpec(spec)) return;
-      session.apply(spec, `Version ${i + 1}: ${text}`);
+      session.apply(spec, t("Version {number}: {text}", { number: i + 1, text }));
       session.undo();
     });
     if (versions) session.apply(versions[index].spec, text);
