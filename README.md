@@ -14,6 +14,10 @@ Recorded with a Claude plan through Claude Code; waiting for the model is played
 - **Changes only what you point at.** Click a part and say what should be different. The rest cannot be altered.
 - **Takes plain language.** Typos, French, "make it darker", "a bit bigger", "remove that section you just added".
 - **Keeps every step.** Go back to any of them and try another direction.
+- **Offers three versions** of a new screen, side by side, to pick from.
+- **Holds several linked pages** in one screen: "add a contact page".
+- **Shares a view-only link** to a screen (hosted site).
+- **Speaks English and French.** It follows your browser, and the header switches.
 - **Gives you real code.** React components with Tailwind classes, a runnable Vite project, or a folder inside your own app.
 - **Is readable by your coding agent** through a read-only MCP server.
 
@@ -78,6 +82,9 @@ A screen starts on the home page: type it or say it, press **Create**, or pick a
 | To | Do |
 |---|---|
 | Make a screen | type it and press **Create**, or press the microphone and say it |
+| Choose between designs | **3 versions**, then keep the one you like |
+| Add a page | "add a pricing page"; the menu links and the tabs switch pages |
+| Send it to someone | **Share**: a link to a read-only copy, which you can update or remove |
 | Copy a look | **Add a picture**, or paste a screenshot into the box |
 | Change one thing | click it, then say what to change |
 | Change several | Shift+click up to five parts (or **Pin more**), then "make 1 bigger and 2 green" |
@@ -117,7 +124,7 @@ Then ask: "implement the Shop front screen from keepup". The server is read-only
 - On a Claude plan a new screen starts drawing after a couple of seconds and takes up to about 40 seconds to finish. Small changes take one to three seconds. See [docs/RESULTS.md](docs/RESULTS.md).
 - Voice has been tested with a stand-in microphone only. Chrome and Edge send audio to their own speech service.
 - While you speak, each pause sends a draft request to the model.
-- The version you run yourself has no login. It answers only on 127.0.0.1; do not put it on a network or a host. The hosted site is a separate mode with accounts and daily limits.
+- The version you run yourself has no login. It answers only on 127.0.0.1; do not put it on a network or a host. The hosted site is a separate mode with accounts and daily limits: 20 drawings a day without an account, 100 with one. A drawing that fails is not counted, and the app shows how many are left.
 - The preview draws layout and style. It runs no JavaScript from the model, so menus and tabs are static and exported components have no logic.
 
 ## Documentation

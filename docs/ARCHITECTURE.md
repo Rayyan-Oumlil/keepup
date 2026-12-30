@@ -40,7 +40,10 @@ In backend terms: the tree is the database, the reply is a stream of writes, the
 | `src/lib/edit/` | The one-press Bigger, Smaller and Remove |
 | `src/lib/theme/` | Design tokens shared by preview and export |
 | `src/lib/export/` | JSX, components, Vite project, write to folder |
-| `src/lib/server/` | Settings, projects, atomic files, host and origin checks, limiter |
+| `src/lib/server/` | Settings, projects, atomic files, host and origin checks, limiter, shares |
+| `src/lib/i18n/` | English and French; the English text is its own key |
+| `src/components/share/` | The Share box and the read-only view at `/s/<id>` |
+| `supabase/migrations/` | Hosted database: accounts, projects, daily allowance, shares |
 | `src/lib/mcp/` | Read-only tools for coding agents |
 | `src/lib/voice/`, `src/lib/studio/`, `src/lib/demo/` | Speech drafts, panel sizes, the home page animation |
 | `src/components/home/` | Home page: prompt box, demo, examples, saved screens |
@@ -60,6 +63,21 @@ In backend terms: the tree is the database, the reply is a stream of writes, the
 | `/api/projects`, `/api/projects/[id]`, `/api/projects/recent` | Saved screens |
 | `/api/settings`, `/api/settings/test` | Model settings and connection test |
 | `POST /api/export`, `POST /api/export/write` | Zip download, write to folder |
+| `POST /api/share`, `DELETE /api/share` | Make, update or remove a view-only link (hosted site) |
+| `/s/<id>` | The read-only copy behind a link |
+
+## Pages and versions
+
+- **Pages live in one tree.** A top-level element with `data-page` shows on that page only, an unmarked one (menu, footer) on all of them (`lib/spec/pages.ts`). History, saving, export and sharing need to know nothing about pages. A link `#contact` opens the page named Contact.
+- **Three versions** are three ordinary requests run side by side (`lib/session/versions.ts`); each counts against the daily allowance. Nothing is kept until one is picked.
+
+## The hosted site
+
+A second build mode (`NEXT_PUBLIC_KEEPUP_PUBLIC=1`): accounts and saved screens in a database (Supabase's API), no Settings screen, the model set by the server.
+
+- **The web pages and the model run apart.** With `KEEPUP_BACKEND_URL` set, `/api/generate` passes the request on to a server that runs the same app, which holds the model sign-in, the prompt and the counting. Deploy in this order: database migrations, that server, then the web pages.
+- **The allowance is counted in the database**, by functions that need the server's secret: 20 drawings a day for a guest, 400 for all guests, 100 for an account, 800 in total. A drawing that fails is given back.
+- **A share is a copy** of one screen, not a way into the project. Its maker's browser holds the key that updates or removes it, and it is sanitised again when read.
 
 ## Edit protocol
 
@@ -94,7 +112,7 @@ The words of the request play no part in the choice. Reasoning is set as low as 
 - **A prompt is not a permission.** "Only change X" will sometimes be ignored, so the parser enforces it.
 - **Model HTML never reaches `innerHTML`.** It becomes a tree of allowed tags and attributes, and the frame builds DOM nodes from that.
 - **The frame has no origin.** `sandbox="allow-scripts"` without `allow-same-origin`, plus a CSP with a nonce and `connect-src 'none'`: it cannot read the app, the key or the network.
-- **The server only answers loopback host names**, so a website that points its domain at 127.0.0.1 gets 403.
+- **The version you run yourself only answers loopback host names**, so a website that points its domain at 127.0.0.1 gets 403.
 - **The saved key is only reused for the provider and address it was entered for.**
 - **Saved and imported trees are sanitised again** before export. A file on disk is not trusted.
 
