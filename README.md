@@ -6,7 +6,7 @@ Try it at [keepup.rayyanoumlil.com](https://keepup.rayyanoumlil.com), no account
 
 ![One sentence becomes a page, then single parts are changed, restyled and read as code](docs/demo/keepup-demo.gif)
 
-Recorded with a Claude plan through Claude Code; waiting for the model is played four times faster. [The same as a video](docs/demo/keepup-demo.mp4).
+Recorded on the hosted site, which runs on a Claude plan; waiting for the model is played four times faster. [The same as a video](docs/demo/keepup-demo.mp4).
 
 ## What it does
 
@@ -82,7 +82,7 @@ A screen starts on the home page: type it or say it, press **Create**, or pick a
 | To | Do |
 |---|---|
 | Make a screen | type it and press **Create**, or press the microphone and say it |
-| Choose between designs | **3 versions**, then keep the one you like |
+| Choose between designs | tick **Three versions**, press **Create**, then keep the one you like |
 | Add a page | "add a pricing page"; the menu links and the tabs switch pages |
 | Send it to someone | **Share**: a link to a read-only copy, which you can update or remove |
 | Copy a look | **Add a picture**, or paste a screenshot into the box |
@@ -121,7 +121,7 @@ Then ask: "implement the Shop front screen from keepup". The server is read-only
 
 ## Know before you rely on it
 
-- On a Claude plan a new screen starts drawing after a couple of seconds and takes up to about 40 seconds to finish. Small changes take one to three seconds. See [docs/RESULTS.md](docs/RESULTS.md).
+- On a Claude plan a new screen starts drawing after a couple of seconds and takes up to about 40 seconds to finish. Half of small changes finish within about three seconds, nine in ten within seven. See [docs/RESULTS.md](docs/RESULTS.md).
 - Voice has been tested with a stand-in microphone only. Chrome and Edge send audio to their own speech service.
 - While you speak, each pause sends a draft request to the model.
 - The version you run yourself has no login. It answers only on 127.0.0.1; do not put it on a network or a host. The hosted site is a separate mode with accounts and daily limits: 20 drawings a day without an account, 100 with one. A drawing that fails is not counted, and the app shows how many are left.
