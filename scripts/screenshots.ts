@@ -1,11 +1,11 @@
-// Takes the pictures in the README, with the model saved in Settings (uses your plan or costs money).
-// Start the app on an empty data folder, then: tsx scripts/screenshots.ts <baseUrl> <outDir>
+// Takes the pictures in the README: npm run screenshots -- https://keepup.rayyanoumlil.com
+// It spends two of the day's drawings (your plan or money on a copy you run yourself).
 import { chromium } from "@playwright/test";
 
 const [base = "http://127.0.0.1:3218", out = "docs/screenshots"] = process.argv.slice(2);
 const DRAWING = 240_000;
 const browser = await chromium.launch({ channel: "chrome" });
-const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, locale: "en-US" });
 const screen = page.frameLocator('[data-testid="preview"]');
 
 const shot = async (name: string) => {
@@ -36,6 +36,7 @@ await page.getByRole("button", { name: "Preview", exact: true }).click();
 
 await page.goto(base);
 await page.getByRole("heading", { name: "Your screens" }).waitFor();
+await page.waitForTimeout(3000); // the saved screens draw their previews a moment later
 await shot("01-home");
 
 await browser.close();

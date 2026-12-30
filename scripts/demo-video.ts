@@ -1,5 +1,5 @@
-// Records the README demo with the model saved in Settings (uses your plan or costs money).
-// Start the app on an empty data folder, then: npm run demo:video -- <baseUrl> <outDir>
+// Records the README demo on the hosted site, which has sharing: npm run demo:video -- https://keepup.rayyanoumlil.com
+// It spends three of the day's drawings. The link it makes is removed again. A copy you run yourself has no Share.
 // Needs ffmpeg on PATH, or its path in FFMPEG. Waiting for the model is played faster.
 import { execFileSync } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -18,7 +18,7 @@ execFileSync(FFMPEG, ["-version"], { stdio: "ignore" }); // Fail before spending
 
 const work = await mkdtemp(join(tmpdir(), "keepup-demo-"));
 const browser = await chromium.launch({ channel: "chrome" });
-const context = await browser.newContext({ viewport: SIZE, recordVideo: { dir: work, size: SIZE } });
+const context = await browser.newContext({ viewport: SIZE, locale: "en-US", recordVideo: { dir: work, size: SIZE } });
 const page = await context.newPage();
 const started = Date.now();
 const screen = page.frameLocator('[data-testid="preview"]');
@@ -99,9 +99,12 @@ await ask(request, "Make this headline shorter and punchier");
 await drawn();
 await page.keyboard.press("Escape");
 
-await ask(request, "Add a short section with three customer reviews");
+await ask(request, "Add a second page about our beans");
+await page.getByTestId("page").nth(1).waitFor({ timeout: DRAWING });
 await drawn();
-await scroll(-20_000);
+await click(page.getByTestId("page").nth(1));
+await pause(2);
+await click(page.getByTestId("page").first());
 await pause(1.2);
 
 await click(page.getByRole("button", { name: "Make it dark", exact: true }));
@@ -115,11 +118,19 @@ await click(page.getByRole("button", { name: "Preview", exact: true }));
 await click(page.getByRole("button", { name: "mobile" }));
 await pause(2.5);
 await click(page.getByRole("button", { name: "desktop" }));
-await pause(2);
+await pause(1.2);
+
+await click(page.getByRole("button", { name: "Share", exact: true }));
+await pause(0.8);
+await click(page.getByRole("button", { name: "Create a link" }));
+await page.locator(".share-link input").waitFor({ timeout: 30_000 });
+await pause(3);
 
 const video = page.video();
 if (!video) throw new Error("Chrome did not record.");
 const end = now();
+await page.getByRole("button", { name: "Stop sharing" }).click(); // after the last frame that is kept
+await page.locator(".share-link input").waitFor({ state: "hidden" });
 await context.close();
 const raw = await video.path();
 await browser.close();
@@ -136,5 +147,5 @@ const filter = [
 const mp4 = join(out, "keepup-demo.mp4");
 ffmpeg("-i", raw, "-filter_complex", filter, "-map", "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23", "-movflags", "+faststart", mp4);
 // The README shows a GIF, because GitHub does not play a video file from the repository inline.
-ffmpeg("-i", mp4, "-filter_complex", "fps=8,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", join(out, "keepup-demo.gif"));
+ffmpeg("-i", mp4, "-filter_complex", "fps=7,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", join(out, "keepup-demo.gif"));
 await rm(work, { recursive: true, force: true });
