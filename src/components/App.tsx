@@ -202,7 +202,7 @@ export function App({ initialSettings, problem, initialId }: Props) {
           onOpenSettings={() => setSettingsOpen(true)}
           onError={setError}
           account={account}
-          onSignIn={() => setPrompt({ mode: "up" })}
+          onAccount={(mode) => setPrompt({ mode })}
           onSignOut={leave}
         />
       )}

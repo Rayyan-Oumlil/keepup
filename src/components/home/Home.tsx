@@ -8,6 +8,7 @@ import type { ReferenceImage } from "@/lib/session/request";
 import { EMPTY_SPEC, type Spec } from "@/lib/spec/types";
 import { ImportDialog } from "../ImportDialog";
 import type { Account } from "../account/useAccount";
+import type { AccountPrompt } from "@/lib/signUpPrompt";
 import { modelLabel } from "../modelLabel";
 import { Logo } from "../ui/icons";
 import { Demo } from "./Demo";
@@ -32,11 +33,11 @@ type Props = {
   onOpenSettings: () => void;
   onError: (message: string) => void;
   account: Account | null;
-  onSignIn: () => void;
+  onAccount: (mode: AccountPrompt["mode"]) => void;
   onSignOut: () => void;
 };
 
-export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSettings, onError, account, onSignIn, onSignOut }: Props) {
+export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSettings, onError, account, onAccount, onSignOut }: Props) {
   const t = useT();
   const [importing, setImporting] = useState(false);
   const surprise = () => onCreate(t(SURPRISES[Math.floor(Math.random() * SURPRISES.length)]));
@@ -52,7 +53,7 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
         <a className="home-link" href="#how">{t("How it works")}</a>
         <LanguageButton />
         {isPublicSite() && !account && (
-          <button type="button" className="btn" onClick={onSignIn}>{t("Sign in")}</button>
+          <button type="button" className="btn" onClick={() => onAccount("in")}>{t("Sign in")}</button>
         )}
         {account && (
           <>
@@ -89,7 +90,7 @@ export function Home({ settings, busy, onCreate, onImport, onOpen, onOpenSetting
         <div id="screens">
           <Recent
             key={account?.id}
-            hint={isPublicSite() && !account ? <>{t("Kept in this browser.")} <button type="button" className="link" onClick={onSignIn}>{t("Create a free account")}</button> {t("to open them anywhere.")}</> : null}
+            hint={isPublicSite() && !account ? <>{t("Kept in this browser.")} <button type="button" className="link" onClick={() => onAccount("up")}>{t("Create a free account")}</button> {t("to open them anywhere.")}</> : null}
             onOpen={onOpen}
             onError={onError}
           />
