@@ -22,5 +22,5 @@ export function LanguageButton() {
     window.location.reload();
   };
   const name = other === "fr" ? "Français" : "English";
-  return <button type="button" className="btn" lang={other} aria-label={`${name} (${other.toUpperCase()})`} title={name} onClick={change}>{other.toUpperCase()}</button>;
+  return <button type="button" className="btn" lang={other} aria-label={`${other.toUpperCase()}, ${name}`} title={name} onClick={change}>{other.toUpperCase()}</button>;
 }
