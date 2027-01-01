@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/i18n/Language";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { requestLanguage } from "@/lib/i18n/server";
 import { translator } from "@/lib/i18n/translate";
 import "@fontsource-variable/bricolage-grotesque";
@@ -27,7 +28,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const language = await requestLanguage();
   return (
     <html lang={language}>
-      <body><LanguageProvider language={language}>{children}</LanguageProvider></body>
+      <body>
+        <LanguageProvider language={language}>{children}</LanguageProvider>
+        {process.env.VERCEL && <SiteAnalytics />}
+      </body>
     </html>
   );
 }
